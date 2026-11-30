@@ -1,0 +1,475 @@
+@import "tailwindcss" source(none);
+
+/*
+  Scan only this app. The project folder also contains sibling projects, so
+  Tailwind's automatic detection would crawl them and blow past memory limits.
+*/
+@source "./**/*.{ts,tsx}";
+@source "../index.html";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Design tokens
+  -------------
+  One source of truth for both themes. Components never hardcode colors —
+  they consume these tokens through Tailwind utilities (bg-surface, text-muted…).
+*/
+:root {
+  --canvas: #f5f5f9;
+  --surface: #ffffff;
+  --surface-2: #f1f1f7;
+  --surface-3: #e6e6ef;
+
+  --line: rgba(16, 17, 30, 0.1);
+  --line-strong: rgba(16, 17, 30, 0.2);
+
+  --ink: #15151f;
+  --muted: #55596a;
+  --faint: #6f7484;
+
+  --accent: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-contrast: #ffffff;
+
+  --highlight: #0e7490;
+  --warning: #b45309;
+  --danger: #dc2626;
+
+  --shadow-floating: 0 18px 40px -24px rgba(16, 17, 30, 0.35);
+}
+
+.dark {
+  --canvas: #0a0a0f;
+  --surface: #121219;
+  --surface-2: #1a1a23;
+  --surface-3: #24242f;
+
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+
+  --ink: #f4f4f8;
+  --muted: #aeb2c1;
+  --faint: #868b9d;
+
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --accent-contrast: #0a0a0f;
+
+  --highlight: #7dd3fc;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  --shadow-floating: 0 22px 50px -20px rgba(0, 0, 0, 0.75);
+}
+
+.dark.theme-oled {
+  --canvas: #000000;
+  --surface: #09090d;
+  --surface-2: #111116;
+  --surface-3: #181820;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+}
+
+/* Color Palettes */
+.palette-purple {
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --accent-contrast: #0a0a0f;
+}
+
+:root:not(.dark) .palette-purple {
+  --accent: #6d28d9;
+  --accent-hover: #5b21b6;
+  --accent-contrast: #ffffff;
+}
+
+.palette-emerald {
+  --accent: #10b981;
+  --accent-hover: #34d399;
+  --accent-contrast: #0a0a0f;
+}
+
+:root:not(.dark) .palette-emerald {
+  --accent: #059669;
+  --accent-hover: #047857;
+  --accent-contrast: #ffffff;
+}
+
+.palette-cyan {
+  --accent: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-contrast: #0a0a0f;
+}
+
+:root:not(.dark) .palette-cyan {
+  --accent: #0891b2;
+  --accent-hover: #0e7490;
+  --accent-contrast: #ffffff;
+}
+
+.palette-amber {
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-contrast: #0a0a0f;
+}
+
+:root:not(.dark) .palette-amber {
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-contrast: #ffffff;
+}
+
+.palette-rose {
+  --accent: #ec4899;
+  --accent-hover: #f472b6;
+  --accent-contrast: #ffffff;
+}
+
+:root:not(.dark) .palette-rose {
+  --accent: #db2777;
+  --accent-hover: #be185d;
+  --accent-contrast: #ffffff;
+}
+
+.palette-monochrome {
+  --accent: #94a3b8;
+  --accent-hover: #cbd5e1;
+  --accent-contrast: #0a0a0f;
+}
+
+:root:not(.dark) .palette-monochrome {
+  --accent: #475569;
+  --accent-hover: #334155;
+  --accent-contrast: #ffffff;
+}
+
+/* Font choices */
+.font-choice-sans {
+  font-family: var(--font-sans);
+}
+.font-choice-serif {
+  font-family: var(--font-serif);
+}
+.font-choice-mono {
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Film grain texture */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-highlight: var(--highlight);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  /* One visible, consistent focus treatment for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 35%, transparent);
+    color: var(--ink);
+  }
+
+  /* Thin, unobtrusive scrollbars that remain usable. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface-3) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--surface-3);
+    border-radius: 9999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--line-strong);
+    background-clip: content-box;
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .text-serif {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .surface-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .shadow-floating {
+    box-shadow: var(--shadow-floating);
+  }
+
+  .animate-fade-in {
+    animation: lyra-fade-in 220ms ease-out both;
+  }
+
+  .animate-rise-in {
+    animation: lyra-rise-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-scale-in {
+    animation: lyra-scale-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-slide-up {
+    animation: lyra-slide-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes lyra-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lyra-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lyra-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes lyra-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lyra-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.lyra-eq-bar {
+  transform-origin: bottom;
+  animation: lyra-eq 900ms ease-in-out infinite;
+}
+
+/* ==========================================================================
+   VIBE PRESETS (1-Click Skins)
+   ========================================================================== */
+.vibe-midnight-glass {
+  --canvas: #0b0c10;
+  --surface: rgba(18, 20, 30, 0.72);
+  --surface-2: rgba(28, 32, 46, 0.7);
+  --surface-3: rgba(42, 48, 68, 0.7);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --ink: #f5f6fa;
+  --muted: #a0aec0;
+  --faint: #718096;
+  --accent: #8b5cf6;
+  --accent-hover: #a78bfa;
+  --accent-contrast: #ffffff;
+}
+
+.vibe-retro-cassette {
+  --canvas: #18130e;
+  --surface: rgba(38, 28, 20, 0.85);
+  --surface-2: rgba(54, 40, 28, 0.85);
+  --surface-3: rgba(72, 54, 38, 0.85);
+  --line: rgba(245, 158, 11, 0.22);
+  --line-strong: rgba(245, 158, 11, 0.4);
+  --ink: #fef3c7;
+  --muted: #d97706;
+  --faint: #92400e;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-contrast: #1c1510;
+}
+
+.vibe-cyber-neon {
+  --canvas: #070614;
+  --surface: rgba(18, 14, 40, 0.82);
+  --surface-2: rgba(32, 24, 70, 0.82);
+  --surface-3: rgba(48, 36, 100, 0.82);
+  --line: rgba(6, 182, 212, 0.32);
+  --line-strong: rgba(236, 72, 153, 0.5);
+  --ink: #f0fdfa;
+  --muted: #67e8f9;
+  --faint: #c084fc;
+  --accent: #06b6d4;
+  --accent-hover: #ec4899;
+  --accent-contrast: #070614;
+}
+
+.vibe-paper-minimal {
+  --canvas: #f7f5ee;
+  --surface: rgba(255, 255, 255, 0.92);
+  --surface-2: rgba(242, 238, 229, 0.95);
+  --surface-3: rgba(228, 223, 212, 0.95);
+  --line: rgba(24, 24, 27, 0.12);
+  --line-strong: rgba(24, 24, 27, 0.25);
+  --ink: #18181b;
+  --muted: #52525b;
+  --faint: #71717a;
+  --accent: #18181b;
+  --accent-hover: #3f3f46;
+  --accent-contrast: #ffffff;
+}
+
+/* ==========================================================================
+   AVATAR GRADIENT RINGS & SOCIAL BADGES
+   ========================================================================== */
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.avatar-ring-rainbow {
+  background: conic-gradient(from 0deg, #f43f5e, #8b5cf6, #06b6d4, #10b981, #f59e0b, #f43f5e);
+  animation: ring-spin 4s linear infinite;
+}
+
+.avatar-ring-neon {
+  background: conic-gradient(from 0deg, #06b6d4, #ec4899, #8b5cf6, #06b6d4);
+  animation: ring-spin 3s linear infinite;
+}
+
+.avatar-ring-gold {
+  background: conic-gradient(from 0deg, #f59e0b, #fef08a, #d97706, #f59e0b);
+  animation: ring-spin 5s linear infinite;
+}
+
+.avatar-ring-fire {
+  background: conic-gradient(from 0deg, #ef4444, #f97316, #eab308, #ef4444);
+  animation: ring-spin 2.5s linear infinite;
+}
+
+.avatar-ring-starlight {
+  background: conic-gradient(from 0deg, #a855f7, #60a5fa, #38bdf8, #c084fc, #a855f7);
+  animation: ring-spin 6s linear infinite;
+}
+
+/* Glass panel utility */
+.glass-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

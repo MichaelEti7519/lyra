@@ -1,0 +1,50 @@
+{
+  "tracks": [
+    {
+      "id": "song-burna-1",
+      "title": "Last Last (Lagos Night Echoes)",
+      "artistId": "artist-burna-boy",
+      "artistName": "Burna Boy",
+      "albumId": "album-african-giant",
+      "albumTitle": "African Giant & Beyond",
+      "artwork": "/img/album_lagos_sunsets.jpg",
+      "duration": 172,
+      "genre": "Afrobeats",
+      "playsCount": 48920000,
+      "year": 2024,
+      "audioUrl": "https://raw.githubusercontent.com/SoundSafari/CC0-1.0-Music/main/freepd.com/A%20Good%20Bass%20for%20Gambling.mp3"
+    },
+    {
+      "id": "song-weeknd-1",
+      "title": "Blinding Lights (Nocturne Pulse)",
+      "artistId": "artist-the-weeknd",
+      "artistName": "The Weeknd",
+      "albumId": "album-after-hours",
+      "albumTitle": "After Hours: The Midnight Edition",
+      "artwork": "/img/album_velvet_shadows.jpg",
+      "duration": 200,
+      "genre": "Synthwave",
+      "playsCount": 88500000,
+      "year": 2024,
+      "audioUrl": "https://raw.githubusercontent.com/SoundSafari/CC0-1.0-Music/main/freepd.com/3%20am%20West%20End.mp3"
+    },
+    {
+      "id": "pod-huberman-1",
+      "title": "Master Your Focus, Dopamine & Restorative Sleep",
+      "artistId": "show-huberman-lab",
+      "artistName": "Huberman Lab",
+      "albumId": "album-podcasts-collection",
+      "albumTitle": "Podcasts & Deep Conversations",
+      "artwork": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80",
+      "duration": 4200,
+      "genre": "Podcast",
+      "playsCount": 9800000,
+      "year": 2026,
+      "type": "podcast",
+      "audioUrl": "https://raw.githubusercontent.com/SoundSafari/CC0-1.0-Music/main/freepd.com/Adding%20the%20Sun.mp3"
+    }
+  ],
+  "albums": [],
+  "artists": [],
+  "playlists": []
+}

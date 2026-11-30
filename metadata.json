@@ -1,0 +1,6 @@
+{
+  "name": "LYRA — Premium Music Discovery & Streaming",
+  "description": "A high-fidelity music streaming and discovery platform combining editorial elegance with immersive audio playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
