@@ -21,29 +21,11 @@ import {
   FontChoice,
   ThemePalette,
   AudioPreset,
-  DashboardSectionConfig,
-  VibePreset,
-  LyricTheme,
-  BottomVisualizerStyle
+  DashboardSectionConfig
 } from '../types';
 import { cn } from '../utils/cn';
 
 const settingCard = 'rounded-2xl border border-line bg-surface p-5';
-
-// ─── 1-Click Vibe Presets ───────────────────────────────────────────────────
-const VIBE_PRESETS: { id: VibePreset; label: string; desc: string; icon: string; previewColor: string }[] = [
-  { id: 'midnight-glass', label: 'Midnight Glass', desc: 'Sleek dark translucent glass (#0B0C10) with violet glow', icon: '🌌', previewColor: '#8b5cf6' },
-  { id: 'retro-cassette', label: 'Retro Cassette', desc: 'Warm amber & cream skeuomorphic tape deck with analog warmth', icon: '📼', previewColor: '#f59e0b' },
-  { id: 'cyber-neon',     label: 'Cyber Neon',     desc: 'High-contrast synthwave neon cyan & magenta electric vibes', icon: '⚡', previewColor: '#06b6d4' },
-  { id: 'paper-minimal',  label: 'Paper Minimal',  desc: 'Clean off-white warm editorial with crisp ink typography', icon: '📄', previewColor: '#18181b' },
-];
-
-// ─── Lyric Themes ───────────────────────────────────────────────────────────
-const LYRIC_THEMES: { id: LyricTheme; label: string; desc: string; icon: string }[] = [
-  { id: 'karaoke-spotlight', label: 'Karaoke Spotlight', desc: 'Center-focused giant text with glowing active syllables', icon: '🎤' },
-  { id: 'floating-bubbles',  label: 'Floating Bubbles',  desc: 'Translucent floating glass capsules with popping glow', icon: '🫧' },
-  { id: 'minimalist-subtitles', label: 'Minimalist Subtitles', desc: 'Clean filmic lower-third subtitles with progressive wipe', icon: '💬' },
-];
 
 // ─── Palette config ──────────────────────────────────────────────────────────
 const PALETTES: { id: ThemePalette; label: string; swatch: string }[] = [
@@ -153,38 +135,6 @@ export const CustomizationPage: React.FC = () => {
         <h1 className="text-serif mt-2 text-[32px] leading-none text-ink sm:text-[40px]">Customize</h1>
         <p className="mt-2 text-sm text-muted">Shape how LYRA looks, sounds, and feels.</p>
       </header>
-
-      {/* ── 0. 1-CLICK VIBE SKINS ────────────────────────────────────────── */}
-      <HubSection icon={<Sparkles size={16} />} title="1-Click Vibe Skins" subtitle="Instant complete aesthetic metamorphosis">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {VIBE_PRESETS.map(v => {
-            const isActive = userPreferences.vibePreset === v.id;
-            return (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => updatePreferences({ vibePreset: v.id })}
-                aria-pressed={isActive}
-                className={cn(
-                  'flex items-start gap-3 rounded-2xl border p-4 text-left transition-all',
-                  isActive
-                    ? 'border-accent bg-accent/15 text-ink shadow-md'
-                    : 'border-line text-muted hover:border-line-strong hover:bg-surface-2'
-                )}
-              >
-                <span className="text-2xl shrink-0">{v.icon}</span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-bold text-ink">{v.label}</p>
-                    {isActive && <Check size={14} className="text-accent" />}
-                  </div>
-                  <p className="text-xs text-muted mt-1 leading-relaxed">{v.desc}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </HubSection>
 
       {/* ── 1. THEME & COLORS ─────────────────────────────────────────── */}
       <HubSection icon={<Palette size={16} />} title="Theme & Colors" subtitle="Palettes, accent and visual texture">
@@ -369,55 +319,6 @@ export const CustomizationPage: React.FC = () => {
                 <span>{v.label}</span>
               </button>
             ))}
-          </div>
-        </div>
-      </HubSection>
-
-      {/* ── 2B. INTERACTIVE LYRIC THEMES ───────────────────────────────── */}
-      <HubSection icon={<Mic size={16} />} title="Interactive Lyric Themes" subtitle="Karaoke spotlight, floating bubbles & subtitle wipe">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {LYRIC_THEMES.map(lt => {
-            const isActive = userPreferences.lyricTheme === lt.id;
-            return (
-              <button
-                key={lt.id}
-                type="button"
-                onClick={() => updatePreferences({ lyricTheme: lt.id })}
-                aria-pressed={isActive}
-                className={cn(
-                  'flex flex-col items-center gap-2 rounded-2xl border p-4 text-center transition-all',
-                  isActive
-                    ? 'border-accent bg-accent/15 text-ink shadow-md'
-                    : 'border-line text-muted hover:border-line-strong hover:bg-surface-2'
-                )}
-              >
-                <span className="text-2xl">{lt.icon}</span>
-                <p className="text-xs font-bold text-ink">{lt.label}</p>
-                <p className="text-[10px] text-faint leading-normal">{lt.desc}</p>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Lyric Glow Intensity */}
-        <div className={cn(settingCard, 'flex items-center justify-between gap-4 mt-3')}>
-          <div>
-            <p className="text-sm font-semibold text-ink">Karaoke Glow Intensity</p>
-            <p className="text-xs text-muted">Aura brightness surrounding active syllables</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold tabular-nums text-accent">
-              {Math.round((userPreferences.lyricGlowIntensity ?? 0.8) * 100)}%
-            </span>
-            <input
-              type="range"
-              min={0.2}
-              max={1.0}
-              step={0.1}
-              value={userPreferences.lyricGlowIntensity ?? 0.8}
-              onChange={e => updatePreferences({ lyricGlowIntensity: parseFloat(e.target.value) })}
-              className="h-1.5 w-24 cursor-pointer appearance-none rounded-full bg-surface-3 accent-accent"
-            />
           </div>
         </div>
       </HubSection>

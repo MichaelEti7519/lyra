@@ -29,7 +29,7 @@ import { formatDuration } from '../../utils/formatters';
 import { IconButton } from '../ui/Button';
 import { Menu } from '../ui/Menu';
 import { Scrubber } from './Scrubber';
-import { SyllableLyricsView } from './SyllableLyricsView';
+import { LyricsView } from './LyricsView';
 import { RetroDeck } from './RetroDeck';
 import { LiveVisualizer } from './LiveVisualizer';
 import { VibeCardModal } from '../common/VibeCardModal';
@@ -349,7 +349,7 @@ export const ExpandedPlayer: React.FC = () => {
           <div className="mx-auto mt-8 w-full max-w-5xl overflow-hidden rounded-2xl border border-line bg-surface/85 backdrop-blur-xl animate-rise-in">
             <div className="flex h-[320px] flex-col">
               {panel === 'lyrics' ? (
-                <SyllableLyricsView song={currentTrack} className="flex-1" />
+                <LyricsView song={currentTrack} className="flex-1" />
               ) : (
                 <div className="flex-1 overflow-y-auto p-3">
                   {queue.length === 0 ? (
