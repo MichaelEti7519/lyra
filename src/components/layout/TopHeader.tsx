@@ -57,7 +57,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onNavigate, onOpenAccount,
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-canvas/85 px-4 backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center gap-3 border-b border-line/70 bg-canvas/82 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={() => onNavigate('home')}
@@ -80,7 +80,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onNavigate, onOpenAccount,
             onChange={event => setQuery(event.target.value)}
             placeholder="Songs, artists, albums"
             aria-label="Search the catalogue"
-            className="h-10 w-full appearance-none rounded-full border border-line bg-surface pl-10 pr-16 text-sm text-ink placeholder:text-faint focus:border-line-strong focus:outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full appearance-none rounded-[12px] border border-line bg-surface/80 pl-10 pr-16 text-sm text-ink placeholder:text-faint focus:border-accent/50 focus:bg-surface focus:outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {query ? (
             <button
@@ -126,7 +126,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onNavigate, onOpenAccount,
           onClick={() => onNavigate('settings')}
           aria-label="Account and settings"
           className={cn(
-            'ml-1 hidden h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-ink transition-colors hover:bg-surface-3 md:flex'
+            'ml-1 hidden h-9 w-9 items-center justify-center rounded-full border border-accent/25 bg-gradient-to-br from-accent/25 to-surface-2 text-xs font-bold text-ink shadow-sm transition-all hover:scale-[1.04] hover:border-accent/40 md:flex'
           )}
         >
           L

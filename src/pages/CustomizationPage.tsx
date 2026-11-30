@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Check,
   ChevronDown,
@@ -10,7 +11,10 @@ import {
   Tv2,
   Zap,
   Sparkles,
-  Mic
+  Mic,
+  SlidersHorizontal,
+  House,
+  RotateCcw,
 } from 'lucide-react';
 import { useLibrary } from '../context/LibraryContext';
 import { Switch } from '../components/ui/Switch';
@@ -21,11 +25,29 @@ import {
   FontChoice,
   ThemePalette,
   AudioPreset,
-  DashboardSectionConfig
+  DashboardSectionConfig,
+  VibePreset,
+  LyricTheme,
+  BottomVisualizerStyle
 } from '../types';
 import { cn } from '../utils/cn';
 
-const settingCard = 'rounded-2xl border border-line bg-surface p-5';
+const settingCard = 'rounded-2xl border border-line bg-surface p-5 transition-colors duration-200 hover:border-line-strong';
+
+type SettingsCategory = 'appearance' | 'player' | 'audio' | 'home' | 'reset';
+
+const SETTINGS_CATEGORIES: {
+  id: SettingsCategory;
+  label: string;
+  description: string;
+  icon: React.ComponentType<{ size?: number }>;
+}[] = [
+  { id: 'appearance', label: 'Appearance', description: 'Make LYRA feel like yours', icon: Palette },
+  { id: 'player', label: 'Player', description: 'Deck, lyrics and visualizer', icon: Music2 },
+  { id: 'audio', label: 'Audio', description: 'Playback and sound', icon: SlidersHorizontal },
+  { id: 'home', label: 'Home screen', description: 'Arrange your dashboard', icon: House },
+  { id: 'reset', label: 'Reset', description: 'Restore your defaults', icon: RotateCcw },
+];
 
 // ─── Palette config ──────────────────────────────────────────────────────────
 const PALETTES: { id: ThemePalette; label: string; swatch: string }[] = [
@@ -70,6 +92,26 @@ const FONTS: { id: FontChoice; label: string; previewClass: string; sample: stri
   { id: 'mono',  label: 'Mono',  previewClass: 'font-mono',  sample: 'Aa LYRA' },
 ];
 
+const VIBE_PRESETS: { id: VibePreset; label: string; description: string; swatch: string }[] = [
+  { id: 'midnight-glass', label: 'Midnight', description: 'Deep glass and violet light', swatch: 'linear-gradient(135deg,#111827,#7c3aed)' },
+  { id: 'retro-cassette', label: 'Cassette', description: 'Warm film and sunset tones', swatch: 'linear-gradient(135deg,#3f2a20,#e88a5a)' },
+  { id: 'cyber-neon', label: 'Cyber', description: 'Electric cyan on graphite', swatch: 'linear-gradient(135deg,#071c24,#10d7d7)' },
+  { id: 'paper-minimal', label: 'Paper', description: 'Soft, airy, and minimal', swatch: 'linear-gradient(135deg,#f7f4ee,#cbd5e1)' },
+];
+
+const LYRIC_THEMES: { id: LyricTheme; label: string }[] = [
+  { id: 'karaoke-spotlight', label: 'Spotlight' },
+  { id: 'floating-bubbles', label: 'Bubbles' },
+  { id: 'minimalist-subtitles', label: 'Subtitles' },
+];
+
+const BOTTOM_VISUALIZERS: { id: BottomVisualizerStyle; label: string }[] = [
+  { id: 'bars', label: 'Bars' },
+  { id: 'wave', label: 'Wave' },
+  { id: 'vinyl', label: 'Vinyl' },
+  { id: 'particles', label: 'Particles' },
+];
+
 // ─── Speed stops ─────────────────────────────────────────────────────────────
 const SPEED_STOPS = [
   { value: 0.75, label: '0.75×' },
@@ -88,29 +130,53 @@ const HubSection: React.FC<{
   defaultOpen?: boolean;
 }> = ({ icon, title, subtitle, children, defaultOpen = true }) => {
   const [open, setOpen] = useState(defaultOpen);
+  const shouldReduceMotion = useReducedMotion();
   return (
     <section className="space-y-4">
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="flex w-full items-center gap-3 text-left"
+        aria-expanded={open}
+        className="group flex w-full items-center gap-3 rounded-2xl border border-line bg-surface/65 p-4 text-left transition-colors duration-200 hover:border-line-strong hover:bg-surface"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent/15 bg-accent/10 text-accent">
           {icon}
         </span>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-ink">{title}</h2>
           <p className="text-xs text-muted">{subtitle}</p>
         </div>
-        {open ? <ChevronUp size={16} className="text-faint" /> : <ChevronDown size={16} className="text-faint" />}
+        <span className="text-[11px] font-medium text-faint">{open ? 'Hide' : 'Show'}</span>
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex text-faint"
+        >
+          <ChevronDown size={16} />
+        </motion.span>
       </button>
-      {open && <div className="space-y-3">{children}</div>}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="section-content"
+            initial={shouldReduceMotion ? false : { opacity: 0, height: 0, y: -6 }}
+            animate={{ opacity: 1, height: 'auto', y: 0 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0, y: -4 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="grid gap-3 overflow-hidden md:grid-cols-2"
+          >
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
 
 export const CustomizationPage: React.FC = () => {
   const { userPreferences, updatePreferences } = useLibrary();
+  const [activeCategory, setActiveCategory] = useState<SettingsCategory>('appearance');
+  const shouldReduceMotion = useReducedMotion();
 
   // ── Dashboard section reorder helpers ────────────────────────────────────
   const moveSection = (index: number, dir: 'up' | 'down') => {
@@ -242,6 +308,36 @@ export const CustomizationPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Experience presets */}
+        <div className={settingCard}>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-faint">Experience preset</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {VIBE_PRESETS.map(preset => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => updatePreferences({ vibePreset: preset.id })}
+                aria-pressed={userPreferences.vibePreset === preset.id}
+                className={cn(
+                  'overflow-hidden rounded-2xl border text-left transition-all',
+                  userPreferences.vibePreset === preset.id
+                    ? 'border-accent ring-2 ring-accent/15'
+                    : 'border-line hover:-translate-y-0.5 hover:border-line-strong'
+                )}
+              >
+                <span
+                  className="block h-16 border-b border-white/10"
+                  style={{ background: preset.swatch }}
+                />
+                <span className="block p-3">
+                  <span className="block text-xs font-semibold text-ink">{preset.label}</span>
+                  <span className="mt-1 block text-[10px] leading-tight text-muted">{preset.description}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Visual toggles */}
         <div className={cn(settingCard, 'divide-y divide-line space-y-0')}>
           <div className="flex items-center justify-between pb-3.5">
@@ -317,6 +413,66 @@ export const CustomizationPage: React.FC = () => {
               >
                 <span className="text-xl leading-none">{v.emoji}</span>
                 <span>{v.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={settingCard}>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-faint">Lyrics style</p>
+          <div className="grid grid-cols-3 gap-2">
+            {LYRIC_THEMES.map(theme => (
+              <button
+                key={theme.id}
+                type="button"
+                onClick={() => updatePreferences({ lyricTheme: theme.id })}
+                aria-pressed={userPreferences.lyricTheme === theme.id}
+                className={cn(
+                  'rounded-xl border px-3 py-3 text-xs font-semibold transition-colors',
+                  userPreferences.lyricTheme === theme.id
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-line text-muted hover:text-ink'
+                )}
+              >
+                {theme.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center gap-4">
+            <div className="min-w-24">
+              <p className="text-sm font-semibold text-ink">Lyric glow</p>
+              <p className="text-xs text-muted">{Math.round(userPreferences.lyricGlowIntensity * 100)}%</p>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={userPreferences.lyricGlowIntensity}
+              onChange={e => updatePreferences({ lyricGlowIntensity: Number(e.target.value) })}
+              aria-label="Lyric glow intensity"
+              className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-surface-3 accent-accent"
+            />
+          </div>
+        </div>
+
+        <div className={settingCard}>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-faint">Mini-player visualizer</p>
+          <div className="grid grid-cols-4 gap-2">
+            {BOTTOM_VISUALIZERS.map(style => (
+              <button
+                key={style.id}
+                type="button"
+                onClick={() => updatePreferences({ bottomVisualizerStyle: style.id })}
+                aria-pressed={userPreferences.bottomVisualizerStyle === style.id}
+                className={cn(
+                  'rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors',
+                  userPreferences.bottomVisualizerStyle === style.id
+                    ? 'border-accent bg-accent/10 text-accent'
+                    : 'border-line text-muted hover:text-ink'
+                )}
+              >
+                {style.label}
               </button>
             ))}
           </div>

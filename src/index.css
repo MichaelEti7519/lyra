@@ -145,6 +145,49 @@
   --accent-contrast: #ffffff;
 }
 
+/* Experience presets */
+.vibe-retro-cassette {
+  --accent: #e88a5a;
+  --accent-hover: #f3a982;
+  --accent-contrast: #24130d;
+}
+
+.vibe-cyber-neon {
+  --accent: #22d3ee;
+  --accent-hover: #67e8f9;
+  --accent-contrast: #07171b;
+}
+
+.vibe-paper-minimal {
+  --canvas: #efede7;
+  --surface: #faf9f5;
+  --surface-2: #e8e5dc;
+  --surface-3: #ddd8cc;
+  --ink: #24231f;
+  --muted: #68665e;
+  --faint: #858176;
+  --line: rgba(36, 35, 31, 0.11);
+  --line-strong: rgba(36, 35, 31, 0.2);
+  --accent: #57534e;
+  --accent-hover: #292524;
+  --accent-contrast: #ffffff;
+}
+
+.dark.vibe-paper-minimal {
+  --canvas: #0d0d0c;
+  --surface: #171714;
+  --surface-2: #22221d;
+  --surface-3: #2d2d27;
+  --ink: #f4f2ea;
+  --muted: #b9b6aa;
+  --faint: #918d80;
+  --line: rgba(244, 242, 234, 0.09);
+  --line-strong: rgba(244, 242, 234, 0.17);
+  --accent: #d6d3d1;
+  --accent-hover: #fafaf9;
+  --accent-contrast: #18181b;
+}
+
 /* Font choices */
 .font-choice-sans {
   font-family: var(--font-sans);
@@ -253,6 +296,13 @@
 }
 
 @layer utilities {
+  .lyra-editorial-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

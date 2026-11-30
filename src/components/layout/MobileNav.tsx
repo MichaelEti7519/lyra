@@ -22,7 +22,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeView, onNavigate }) 
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-safe backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-surface/92 pb-safe backdrop-blur-2xl md:hidden"
     >
       <div className="grid grid-cols-5">
         {tabs.map(tab => {
@@ -40,7 +40,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({ activeView, onNavigate }) 
             >
               <Icon
                 size={21}
-                strokeWidth={isActive ? 2.2 : 1.8}
+                strokeWidth={isActive ? 2.1 : 1.7}
                 className={cn(isActive ? 'text-accent' : 'text-faint')}
               />
               <span

@@ -79,19 +79,20 @@ const NavItem: React.FC<NavItemProps> = ({
     transition={{ type: 'spring', stiffness: 400, damping: 28 }}
     aria-current={active ? 'page' : undefined}
     className={cn(
-      'group relative flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+      'group relative flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-[13.5px] font-medium transition-colors',
       active ? 'text-ink font-semibold' : 'text-muted hover:text-ink'
     )}
   >
     {active && (
       <motion.div
         layoutId="sidebar-active-indicator"
-        className="absolute inset-0 rounded-xl bg-surface-2 border border-line shadow-xs"
+        className="absolute inset-0 rounded-[10px] border border-line bg-surface-2/90 shadow-sm"
         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
       />
     )}
     <Icon
       size={18}
+      strokeWidth={active ? 2 : 1.75}
       className={cn(
         'relative z-10 shrink-0 transition-colors',
         active ? 'text-accent' : 'text-faint group-hover:text-muted'
@@ -144,7 +145,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const followedArtists = ARTISTS.filter(a => followedArtistIds.includes(a.id));
 
   return (
-    <aside className="hidden w-[240px] shrink-0 flex-col border-r border-line bg-canvas select-none md:flex lg:w-[264px]">
+    <aside className="hidden w-[224px] shrink-0 flex-col border-r border-line/70 bg-canvas/96 px-2 select-none md:flex lg:w-[236px]">
       {/* Brand Header */}
       <div className="flex h-16 items-center px-5">
         <motion.button

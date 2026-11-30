@@ -28,14 +28,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 }) => (
   <div
     className={cn(
-      'group relative flex flex-col rounded-xl p-2.5 transition-colors hover:bg-surface-2',
+      'group relative flex flex-col rounded-[14px] p-2 transition-all duration-300 hover:-translate-y-1 hover:bg-surface-2/75',
       className
     )}
   >
     <div
       className={cn(
-        'relative aspect-square w-full overflow-hidden bg-surface-2',
-        round ? 'rounded-full' : 'rounded-lg'
+        'relative aspect-square w-full overflow-hidden bg-surface-2 shadow-sm ring-1 ring-line/60',
+        round ? 'rounded-full' : 'rounded-[12px]'
       )}
     >
       {artwork && (

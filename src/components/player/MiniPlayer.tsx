@@ -76,14 +76,14 @@ export const MiniPlayer: React.FC = () => {
     <div
       role="region"
       aria-label="Player"
-      className="hidden h-[84px] shrink-0 items-center gap-4 border-t border-line bg-canvas px-4 md:flex lg:px-6"
+      className="mx-3 mb-3 hidden h-[76px] shrink-0 items-center gap-4 rounded-[20px] border border-line-strong/70 bg-surface/95 px-3 shadow-floating backdrop-blur-2xl md:flex lg:mx-4 lg:px-4"
     >
       {/* Now playing */}
       <div className="flex min-w-0 flex-1 items-center gap-3 md:w-[26%] md:flex-none">
         <button
           type="button"
           onClick={() => toggleExpanded(true)}
-          className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-surface-2"
+          className="group relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[14px] bg-surface-2 ring-1 ring-line"
           aria-label="Open now playing"
         >
           <img
@@ -114,7 +114,7 @@ export const MiniPlayer: React.FC = () => {
           active={isLiked}
           onClick={() => toggleLikeSong(currentTrack.id)}
         >
-          <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} />
+          <Heart size={16} strokeWidth={1.8} fill={isLiked ? 'currentColor' : 'none'} />
         </IconButton>
       </div>
 
@@ -127,24 +127,24 @@ export const MiniPlayer: React.FC = () => {
             active={shuffle}
             onClick={toggleShuffle}
           >
-            <Shuffle size={16} />
+            <Shuffle size={16} strokeWidth={1.8} />
           </IconButton>
 
           <IconButton label="Previous track" onClick={prevTrack}>
-            <SkipBack size={18} fill="currentColor" />
+            <SkipBack size={18} strokeWidth={1.8} fill="currentColor" />
           </IconButton>
 
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-canvas transition-transform hover:scale-105 active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-canvas shadow-sm transition-all hover:scale-[1.04] hover:shadow-md active:scale-[0.96]"
           >
-            {isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" className="ml-0.5" />}
+            {isPlaying ? <Pause size={17} strokeWidth={1.8} fill="currentColor" /> : <Play size={17} strokeWidth={1.8} fill="currentColor" className="ml-0.5" />}
           </button>
 
           <IconButton label="Next track" onClick={nextTrack}>
-            <SkipForward size={18} fill="currentColor" />
+            <SkipForward size={18} strokeWidth={1.8} fill="currentColor" />
           </IconButton>
 
           <IconButton
@@ -186,11 +186,11 @@ export const MiniPlayer: React.FC = () => {
             toggleExpanded(true);
           }}
         >
-          <Mic2 size={17} />
+          <Mic2 size={17} strokeWidth={1.8} />
         </IconButton>
 
         <IconButton label="Queue" size="sm" active={showQueue} onClick={() => toggleQueue()}>
-          <ListMusic size={17} />
+          <ListMusic size={17} strokeWidth={1.8} />
         </IconButton>
 
         <div className="hidden items-center gap-2 pl-1 lg:flex">

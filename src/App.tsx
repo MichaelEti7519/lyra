@@ -177,7 +177,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
         >
           <div
             key={activeView + (activeEntityId ?? '') + (activeView === 'search' ? searchQuery : '')}
-            className="mx-auto w-full max-w-[1180px] animate-rise-in px-4 pb-40 pt-6 sm:px-7 md:pb-10 lg:px-10"
+            className="mx-auto w-full max-w-[1280px] animate-rise-in px-4 pb-40 pt-5 sm:px-7 md:pb-10 lg:px-8 xl:px-10"
           >
             {activeView === 'home' && (
               <HomePage onNavigate={handleNavigate} onOpenAddToPlaylist={openAddToPlaylist} />

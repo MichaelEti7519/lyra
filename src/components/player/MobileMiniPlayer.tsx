@@ -13,7 +13,7 @@ export const MobileMiniPlayer: React.FC = () => {
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom,0px))] z-30 border-t border-line bg-surface/95 backdrop-blur-xl md:hidden">
+    <div className="fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] z-30 overflow-hidden rounded-[18px] border border-line-strong/70 bg-surface/95 shadow-floating backdrop-blur-2xl md:hidden">
       <div className="relative flex items-center gap-3 px-3 py-2">
         <button
           type="button"
@@ -25,7 +25,7 @@ export const MobileMiniPlayer: React.FC = () => {
             src={currentTrack.artwork}
             alt=""
             referrerPolicy="no-referrer"
-            className="h-10 w-10 shrink-0 rounded-md object-cover"
+            className="h-11 w-11 shrink-0 rounded-[12px] object-cover ring-1 ring-line"
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13px] font-semibold text-ink">
@@ -40,12 +40,12 @@ export const MobileMiniPlayer: React.FC = () => {
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-canvas active:scale-95"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-canvas shadow-sm active:scale-95"
           >
             {isPlaying ? (
-              <Pause size={15} fill="currentColor" />
+              <Pause size={15} strokeWidth={1.8} fill="currentColor" />
             ) : (
-              <Play size={15} fill="currentColor" className="ml-0.5" />
+              <Play size={15} strokeWidth={1.8} fill="currentColor" className="ml-0.5" />
             )}
           </button>
 

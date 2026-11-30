@@ -57,27 +57,28 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   // ─── SPOTLIGHT HERO ────────────────────────────────────────────────────────
   const renderSpotlight = () => (
-    <section className="relative isolate overflow-hidden rounded-3xl border border-line bg-surface p-6 sm:p-8 lg:p-10 shadow-lg">
+    <section className="relative isolate overflow-hidden rounded-[28px] border border-line-strong/70 bg-surface p-6 shadow-floating sm:p-8 lg:min-h-[390px] lg:p-10">
       <img
         src={featuredAlbum.artwork}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-3xl"
       />
-      <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/40" />
+      <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/92 to-surface/20" />
+      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border border-accent/20 bg-accent/5 blur-2xl" />
 
       <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-center">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
             <Sparkles size={14} />
             Spotlight
           </p>
 
-          <h2 className="text-serif mt-2 text-[32px] font-bold leading-tight text-ink sm:text-[42px] lg:text-[48px]">
+          <h2 className="text-serif mt-4 text-[38px] leading-[0.96] text-ink sm:text-[50px] lg:text-[58px]">
             {featuredAlbum.title}
           </h2>
 
-          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-muted font-normal">
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
             {featuredAlbum.description}
           </p>
 
@@ -123,12 +124,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           type="button"
           onClick={() => onNavigate('album', featuredAlbum.id)}
           aria-label={`Open ${featuredAlbum.title}`}
-          className="group mx-auto w-full max-w-[240px] focus:outline-hidden"
+          className="group mx-auto w-full max-w-[260px] focus:outline-hidden"
         >
           <img
             src={featuredAlbum.artwork}
             alt={featuredAlbum.title}
-            className="aspect-square w-full rounded-2xl object-cover shadow-floating transition-transform duration-300 group-hover:scale-[1.02]"
+            className="aspect-square w-full rounded-[22px] border border-white/10 object-cover shadow-[0_30px_70px_-28px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:scale-[1.025]"
           />
         </button>
       </div>
