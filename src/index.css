@@ -410,6 +410,42 @@
   animation: lyra-eq 900ms ease-in-out infinite;
 }
 
+@keyframes lyra-vinyl-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lyra-vinyl-spin {
+  animation: lyra-vinyl-rotation 12s linear infinite;
+}
+
+@keyframes lyra-cd-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lyra-cd-spin {
+  animation: lyra-cd-rotation 9s linear infinite;
+}
+
+.lyra-studio-bar {
+  transform-origin: bottom;
+  animation: lyra-studio-eq 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes lyra-studio-eq {
+  from {
+    transform: scaleY(0.55);
+    opacity: 0.62;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 /* Glass panel utility */
 .glass-panel {
   background-color: var(--surface);

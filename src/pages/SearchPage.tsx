@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import {
   BadgeCheck,
   Check,
@@ -107,10 +107,13 @@ export const SearchPage: React.FC<SearchPageProps> = ({
 
     const songs = SONGS.filter(
       song =>
-        song.title.toLowerCase().includes(q) ||
-        song.artistName.toLowerCase().includes(q) ||
-        song.genre.toLowerCase().includes(q) ||
-        song.albumTitle.toLowerCase().includes(q)
+        song.type !== 'podcast' &&
+        (
+          song.title.toLowerCase().includes(q) ||
+          song.artistName.toLowerCase().includes(q) ||
+          song.genre.toLowerCase().includes(q) ||
+          song.albumTitle.toLowerCase().includes(q)
+        )
     );
 
     const artists = ARTISTS.filter(
@@ -150,7 +153,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
       albums,
       playlists,
       podcasts,
-      hasResults: songs.length + artists.length + albums.length + playlists.length > 0,
+      hasResults: songs.length + artists.length + albums.length + playlists.length + podcasts.length > 0,
       topArtist
     };
   }, [query, allPlaylists]);
@@ -163,12 +166,14 @@ export const SearchPage: React.FC<SearchPageProps> = ({
         results.songs.length +
         results.artists.length +
         results.albums.length +
-        results.playlists.length
+        results.playlists.length +
+        results.podcasts.length
     },
     { id: 'artists', label: 'Artists', count: results.artists.length },
     { id: 'songs', label: 'Songs', count: results.songs.length },
     { id: 'albums', label: 'Albums', count: results.albums.length },
-    { id: 'playlists', label: 'Playlists', count: results.playlists.length }
+    { id: 'playlists', label: 'Playlists', count: results.playlists.length },
+    { id: 'podcasts', label: 'Podcasts', count: results.podcasts.length }
   ];
 
   const showSongs = (category === 'all' || category === 'songs') && results.songs.length > 0;
@@ -177,6 +182,8 @@ export const SearchPage: React.FC<SearchPageProps> = ({
   const showAlbums = (category === 'all' || category === 'albums') && results.albums.length > 0;
   const showPlaylists =
     (category === 'all' || category === 'playlists') && results.playlists.length > 0;
+  const showPodcasts =
+    (category === 'all' || category === 'podcasts') && results.podcasts.length > 0;
 
   // Handle top artist hit playback
   const handlePlayTopArtist = (artistId: string) => {
@@ -270,7 +277,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
           <section className="space-y-3">
             <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-faint">
               <TrendingUp size={13} className="text-accent" />
-              Trending searches
+              Popular searches
             </h2>
             <div className="flex flex-wrap gap-2">
               {TRENDING_SEARCHES.map(term => (
@@ -318,7 +325,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                 <button
                   key={genre.id}
                   type="button"
-                  onClick={() => onNavigate('discover')}
+                  onClick={() => onNavigate('discover', genre.id)}
                   className="group relative flex h-28 items-end overflow-hidden rounded-xl border border-line p-3 text-left transition-transform hover:scale-[1.02]"
                 >
                   {genre.image && (
@@ -389,34 +396,35 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                     <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-faint mb-3">
                       Top Result
                     </h2>
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => onNavigate('artist', results.topArtist!.id)}
-                      onKeyDown={e =>
-                        e.key === 'Enter' && onNavigate('artist', results.topArtist!.id)
-                      }
-                      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface/70 p-6 transition-all hover:bg-surface-2 hover:border-line-strong hover:shadow-xl cursor-pointer"
-                    >
+                    <article className="flex flex-col justify-between rounded-xl border border-line bg-surface p-5 transition-colors hover:bg-surface-2">
                       <div className="flex items-start gap-5">
-                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full shadow-lg border border-line/60">
+                        <button
+                          type="button"
+                          onClick={() => onNavigate('artist', results.topArtist!.id)}
+                          aria-label={`View ${results.topArtist.name}`}
+                          className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full"
+                        >
                           <img
                             src={results.topArtist.image}
-                            alt={results.topArtist.name}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            alt=""
+                            className="h-full w-full object-cover"
                           />
-                        </div>
+                        </button>
 
                         <div className="min-w-0 flex-1">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-accent/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent border border-accent/30">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
                             Artist
                           </span>
-                          <h3 className="mt-2 text-2xl font-bold text-ink leading-tight flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('artist', results.topArtist!.id)}
+                            className="mt-1 flex items-center gap-1.5 text-left text-xl font-semibold leading-tight text-ink hover:text-accent"
+                          >
                             {results.topArtist.name}
                             {results.topArtist.verified && (
                               <BadgeCheck size={18} className="text-accent shrink-0" />
                             )}
-                          </h3>
+                          </button>
                           <p className="mt-1 text-xs text-muted">
                             {formatPlays(results.topArtist.monthlyListeners)} monthly listeners
                           </p>
@@ -426,21 +434,16 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                         </div>
                       </div>
 
-                      <div className="mt-6 flex items-center justify-between pt-4 border-t border-line/50">
-                        {/* Live Follow Button */}
-                        <motion.button
+                      <div className="mt-5 flex items-center justify-between border-t border-line pt-3">
+                        <button
                           type="button"
-                          onClick={e => {
-                            e.stopPropagation();
-                            toggleFollowArtist(results.topArtist!.id);
-                          }}
-                          whileHover={{ scale: 1.05 }}
-                          whileTap={{ scale: 0.95 }}
+                          onClick={() => toggleFollowArtist(results.topArtist!.id)}
+                          aria-pressed={isArtistFollowed(results.topArtist.id)}
                           className={cn(
-                            'flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all shadow-xs',
+                            'flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors',
                             isArtistFollowed(results.topArtist.id)
-                              ? 'border border-accent/40 bg-accent/15 text-accent'
-                              : 'border border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2'
+                              ? 'border-accent/40 bg-accent/10 text-accent'
+                              : 'border-line bg-surface text-ink hover:border-line-strong hover:bg-surface-2'
                           )}
                         >
                           {isArtistFollowed(results.topArtist.id) ? (
@@ -454,24 +457,18 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                               <span>Follow</span>
                             </>
                           )}
-                        </motion.button>
+                        </button>
 
-                        {/* Quick Play Artist Hit */}
-                        <motion.button
+                        <button
                           type="button"
-                          onClick={e => {
-                            e.stopPropagation();
-                            handlePlayTopArtist(results.topArtist!.id);
-                          }}
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handlePlayTopArtist(results.topArtist!.id)}
                           aria-label={`Play ${results.topArtist.name}`}
-                          className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-floating hover:brightness-110"
+                          className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-canvas transition-colors hover:bg-accent hover:text-accent-contrast"
                         >
-                          <Play size={20} fill="currentColor" className="ml-0.5" />
-                        </motion.button>
+                          <Play size={16} fill="currentColor" className="ml-0.5" />
+                        </button>
                       </div>
-                    </div>
+                    </article>
                   </div>
 
                   {/* Top Songs next to Top Result */}
@@ -542,6 +539,27 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                         song={song}
                         index={index}
                         playlistContext={results.songs}
+                        onNavigate={onNavigate}
+                        onAddToPlaylistClick={onOpenAddToPlaylist}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {showPodcasts && (
+                <section className="space-y-3">
+                  <SectionHeader
+                    title="Podcasts"
+                    subtitle={`${results.podcasts.length} matching episode${results.podcasts.length === 1 ? '' : 's'}`}
+                  />
+                  <div className="rounded-xl border border-line bg-surface p-2">
+                    {results.podcasts.map((episode, index) => (
+                      <TrackRow
+                        key={episode.id}
+                        song={episode}
+                        index={index}
+                        playlistContext={results.podcasts}
                         onNavigate={onNavigate}
                         onAddToPlaylistClick={onOpenAddToPlaylist}
                       />

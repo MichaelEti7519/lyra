@@ -170,7 +170,7 @@ export const ExpandedPlayer: React.FC = () => {
       <div className="relative z-10 flex-1 px-4 pb-10 pt-2 sm:px-6">
         <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-center lg:gap-14">
           {/* Artwork / Retro Deck Mode */}
-          <div className="mx-auto w-full max-w-[340px] lg:max-w-none">
+          <div className="mx-auto w-full max-w-[min(76vw,320px)] lg:max-w-none">
             <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-2 shadow-floating">
               <RetroDeck
                 mode={userPreferences.deckMode}

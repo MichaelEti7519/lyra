@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useAnimation } from 'motion/react';
+import React from 'react';
+import { motion } from 'motion/react';
+import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { DeckMode } from '../../types';
 import { cn } from '../../utils/cn';
 
@@ -12,83 +13,38 @@ interface RetroDeckProps {
   className?: string;
 }
 
-/** Spinning vinyl record */
-const VinylDeck: React.FC<{ artwork: string; isPlaying: boolean }> = ({ artwork, isPlaying }) => {
-  const controls = useAnimation();
-  const angleRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
-  const lastRef = useRef<number>(0);
-
-  useEffect(() => {
-    if (isPlaying) {
-      const spin = (ts: number) => {
-        const dt = ts - lastRef.current;
-        lastRef.current = ts;
-        angleRef.current = (angleRef.current + dt * 0.033) % 360; // ~2 rpm
-        controls.set({ rotate: angleRef.current });
-        rafRef.current = requestAnimationFrame(spin);
-      };
-      rafRef.current = requestAnimationFrame(ts => { lastRef.current = ts; spin(ts); });
-    } else {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    }
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  }, [isPlaying, controls]);
-
-  return (
-    <div className="relative mx-auto flex items-center justify-center w-full max-w-[320px] aspect-square">
-      {/* Platter glow */}
-      <div className="absolute inset-0 rounded-full bg-radial from-accent/20 via-transparent to-transparent blur-xl" />
-
-      {/* Vinyl record */}
-      <motion.div
-        animate={controls}
-        className="relative w-full h-full rounded-full"
-        style={{ background: 'radial-gradient(circle at 50%, #1a1a1f 0%, #0d0d12 60%, #1a1a1f 100%)' }}
-      >
-        {/* Grooves */}
-        {[0.3, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92].map(r => (
-          <div
-            key={r}
-            className="absolute rounded-full border border-white/[0.03]"
-            style={{
-              inset: `${(1 - r) * 50}%`,
-            }}
-          />
-        ))}
-
-        {/* Label area */}
-        <div
-          className="absolute inset-[30%] rounded-full overflow-hidden border-4 border-black/40 shadow-inner"
-        >
-          <img src={artwork} alt="" className="w-full h-full object-cover" />
-          {/* Center hole */}
-          <div className="absolute inset-[42%] rounded-full bg-black border border-white/10" />
-        </div>
-
-        {/* Specular sheen */}
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{
-            background: 'conic-gradient(from 0deg, transparent 20%, rgba(255,255,255,0.03) 50%, transparent 70%)'
-          }}
+/** A restrained turntable illustration with a slow, playback-linked record spin. */
+const VinylDeck: React.FC<{ artwork: string; isPlaying: boolean }> = ({ artwork, isPlaying }) => (
+  <div className="relative mx-auto flex aspect-square w-full max-w-[320px] items-center justify-center">
+    <div className="absolute inset-[3%] rounded-[22px] border border-white/10 bg-[#282a2d] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_34px_rgba(0,0,0,0.24)]" />
+    <div className="absolute inset-[10%] rounded-full border-[7px] border-[#3b3d41] bg-[#151619] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" />
+    <div className={cn(
+      'relative aspect-square w-[72%] rounded-full border border-white/[0.08] bg-[#101113] shadow-[0_6px_18px_rgba(0,0,0,0.36)]',
+      isPlaying && 'lyra-vinyl-spin'
+    )}>
+      {[7, 13, 20, 28, 37, 47, 58, 70, 82].map(inset => (
+        <span
+          key={inset}
+          aria-hidden="true"
+          className="absolute rounded-full border border-white/[0.07]"
+          style={{ inset: `${inset / 2}%` }}
         />
-      </motion.div>
-
-      {/* Tonearm */}
-      <div
-        className="absolute top-[8%] right-[10%] w-1 h-[46%] origin-top rounded-full"
-        style={{
-          background: 'linear-gradient(to bottom, #888, #555)',
-          transform: isPlaying ? 'rotate(28deg)' : 'rotate(10deg)',
-          transition: 'transform 1.2s ease-in-out',
-        }}
-      >
-        <div className="absolute bottom-0 left-1/2 w-3 h-3 -translate-x-1/2 rounded-full bg-accent/70" />
+      ))}
+      <div className="absolute inset-[31%] overflow-hidden rounded-full border-[3px] border-[#27292d]">
+        <img src={artwork} alt="" className="h-full w-full object-cover" />
       </div>
+      <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#d6d7da] bg-[#5c5e62]" />
     </div>
-  );
-};
+    <div
+      className="absolute right-[17%] top-[16%] h-[48%] w-[3px] origin-top rounded-full bg-[#aeb1b6] shadow-sm transition-transform duration-500 ease-out"
+      style={{ transform: `rotate(${isPlaying ? 25 : 8}deg)` }}
+      aria-hidden="true"
+    >
+      <span className="absolute -left-[4px] -top-[5px] h-[11px] w-[11px] rounded-full border border-[#85888d] bg-[#4b4d51]" />
+      <span className="absolute -bottom-[3px] -left-[2px] h-2 w-[7px] rounded-sm bg-[#c4c6ca]" />
+    </div>
+  </div>
+);
 
 /** Cassette tape with turning reels */
 const CassetteDeck: React.FC<{ artwork: string; isPlaying: boolean; title: string; artistName: string }> = ({
@@ -158,150 +114,88 @@ const CassetteDeck: React.FC<{ artwork: string; isPlaying: boolean; title: strin
   );
 };
 
-/** CD Jewel case */
-const CDDeck: React.FC<{ artwork: string; isPlaying: boolean }> = ({ artwork, isPlaying }) => {
-  const controls = useAnimation();
-  const angleRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
-  const lastRef = useRef<number>(0);
-
-  useEffect(() => {
-    if (isPlaying) {
-      const spin = (ts: number) => {
-        const dt = ts - lastRef.current;
-        lastRef.current = ts;
-        angleRef.current = (angleRef.current + dt * 0.12) % 360;
-        controls.set({ rotate: angleRef.current });
-        rafRef.current = requestAnimationFrame(spin);
-      };
-      rafRef.current = requestAnimationFrame(ts => { lastRef.current = ts; spin(ts); });
-    } else {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    }
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
-  }, [isPlaying, controls]);
-
-  return (
-    <div className="relative mx-auto flex items-center justify-center w-full max-w-[280px] aspect-square">
-      {/* Rainbow iridescent glow */}
-      {isPlaying && (
-        <motion.div
-          animate={{ opacity: [0.3, 0.7, 0.3], scale: [1, 1.05, 1] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-          className="absolute inset-0 rounded-full blur-2xl"
-          style={{ background: 'conic-gradient(red, orange, yellow, green, blue, violet, red)' }}
+/** A jewel case and satin-finish disc with a restrained cool-toned sheen. */
+const CDDeck: React.FC<{ artwork: string; isPlaying: boolean }> = ({ artwork, isPlaying }) => (
+  <div className="relative mx-auto aspect-square w-full max-w-[280px] rounded-[18px] border border-white/20 bg-[#25282d] p-[7%] shadow-[0_16px_34px_rgba(0,0,0,0.28)]">
+    <div className={cn(
+      'relative aspect-square w-full rounded-full border border-white/35 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]',
+      isPlaying && 'lyra-cd-spin'
+    )} style={{
+      background: 'conic-gradient(from 20deg, #cbd2d6, #a9bac0, #e1ded4, #aab9c1, #d8dfe1, #b6b9c1, #d6d3c8, #cbd2d6)'
+    }}>
+      {[7, 14, 22, 31, 41, 52, 64, 77].map(inset => (
+        <span
+          key={inset}
+          aria-hidden="true"
+          className="absolute rounded-full border border-white/20"
+          style={{ inset: `${inset / 2}%` }}
         />
-      )}
-
-      {/* CD disc */}
-      <motion.div
-        animate={controls}
-        className="relative w-full h-full rounded-full"
-        style={{
-          background: 'conic-gradient(from 0deg, hsl(0,80%,55%), hsl(60,80%,55%), hsl(120,80%,55%), hsl(180,80%,55%), hsl(240,80%,55%), hsl(300,80%,55%), hsl(360,80%,55%))',
-          opacity: 0.9
-        }}
-      >
-        {/* Metallic overlay */}
-        <div
-          className="absolute inset-0 rounded-full"
-          style={{ background: 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.4) 0%, transparent 60%)' }}
-        />
-
-        {/* Artwork center */}
-        <div className="absolute inset-[22%] rounded-full overflow-hidden border-2 border-white/30">
-          <img src={artwork} alt="" className="w-full h-full object-cover" />
-        </div>
-
-        {/* Center hole */}
-        <div className="absolute inset-[42%] rounded-full bg-white/10 border border-white/40" />
-      </motion.div>
+      ))}
+      <div className="absolute inset-[31%] overflow-hidden rounded-full border-[3px] border-white/70">
+        <img src={artwork} alt="" className="h-full w-full object-cover" />
+      </div>
+      <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#737a80] bg-[#dfe3e4]" />
     </div>
-  );
-};
+    <span className="pointer-events-none absolute inset-[3%] rounded-[15px] border border-white/15" aria-hidden="true" />
+    <span className="absolute bottom-[8%] left-[3%] top-[8%] w-[2px] bg-white/10" aria-hidden="true" />
+  </div>
+);
 
-/** Retro Winamp-style skin */
+const WINAMP_LEVELS = [28, 54, 38, 72, 46, 84, 34, 62, 42, 76, 50, 90, 36, 68, 44, 58];
+
+/** A compact, restrained take on a classic desktop music player. */
 const WinampDeck: React.FC<{ artwork: string; isPlaying: boolean; title: string; artistName: string }> = ({
   artwork, isPlaying, title, artistName
-}) => {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    if (!isPlaying) return;
-    const id = setInterval(() => setTick(t => t + 1), 100);
-    return () => clearInterval(id);
-  }, [isPlaying]);
+}) => (
+  <div
+    aria-hidden="true"
+    className="mx-auto w-full max-w-[320px] overflow-hidden rounded-xl border border-[#45474c] bg-[#1c1d21] font-mono text-[#d9d8d1] shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
+  >
+    <div className="flex h-7 items-center justify-between border-b border-white/[0.08] bg-[#28292e] px-2.5">
+      <span className="text-[8px] font-semibold tracking-[0.18em] text-[#c5c3b9]">LYRA / CLASSIC</span>
+      <span className="text-[8px] tracking-wider text-[#85858a]">PLAYER 01</span>
+    </div>
 
-  const fakeEq = Array.from({ length: 18 }, (_, i) =>
-    isPlaying ? Math.sin(tick * 0.4 + i * 0.7) * 0.4 + 0.5 + Math.random() * 0.2 : 0.1
-  );
-
-  return (
-    <div
-      className="mx-auto w-full max-w-[320px] rounded border-2 border-lime-500/40 overflow-hidden font-mono text-lime-400 text-xs"
-      style={{ background: '#000814', boxShadow: '0 0 20px rgba(0,255,0,0.1)' }}
-    >
-      {/* Title bar */}
-      <div className="flex items-center justify-between bg-lime-900/40 px-2 py-1 border-b border-lime-500/30">
-        <span className="text-[9px] tracking-[0.3em] text-lime-500">LYRA PLAYER v2.0</span>
-        <div className="flex gap-1">
-          {['_','□','×'].map(c => (
-            <button key={c} className="w-4 h-3 bg-lime-900/60 border border-lime-700/50 text-lime-400 text-[8px] leading-none flex items-center justify-center hover:bg-lime-800/60">
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main display */}
-      <div className="flex gap-2 p-2">
-        <div className="w-16 h-16 shrink-0 border border-lime-700/40 overflow-hidden">
-          <img src={artwork} alt="" className="w-full h-full object-cover opacity-90" style={{ filter: 'saturate(0.7) contrast(1.2)' }} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-lime-300 text-[9px] truncate tracking-wider">{title}</div>
-          <div className="text-lime-600 text-[8px] truncate">{artistName}</div>
-          <div className="mt-1 flex gap-0.5 items-end h-5">
-            {fakeEq.map((v, i) => (
-              <div
-                key={i}
-                className="w-1 bg-lime-500 rounded-sm transition-all duration-75"
-                style={{ height: `${v * 100}%` }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center gap-1 px-2 pb-2">
-        {['◄◄','►◄','■','►','►►'].map(c => (
-          <button
-            key={c}
-            className="flex-1 text-[10px] text-lime-400 bg-lime-900/40 border border-lime-700/40 hover:bg-lime-800/60 py-0.5 rounded-sm"
-          >
-            {c}
-          </button>
-        ))}
-      </div>
-
-      {/* Volume/EQ bars */}
-      <div className="px-2 pb-2 space-y-1">
-        <div className="flex items-center gap-1">
-          <span className="text-[8px] text-lime-700 w-5">VOL</span>
-          <div className="flex-1 h-1 bg-black/50 rounded-full overflow-hidden border border-lime-900/60">
-            <div className="h-full bg-lime-500 rounded-full" style={{ width: '75%' }} />
-          </div>
-        </div>
-        <div className="flex items-center gap-1">
-          <span className="text-[8px] text-lime-700 w-5">EQ</span>
-          <div className="flex-1 h-1 bg-black/50 rounded-full overflow-hidden border border-lime-900/60">
-            <div className="h-full bg-lime-500/60 rounded-full" style={{ width: '50%' }} />
-          </div>
-        </div>
+    <div className="grid grid-cols-[48px_minmax(0,1fr)] gap-2.5 p-2.5">
+      <img src={artwork} alt="" className="h-12 w-12 rounded-md border border-white/10 object-cover" />
+      <div className="min-w-0 self-center">
+        <p className="truncate text-[10px] font-semibold text-[#f0eee6]">{title}</p>
+        <p className="mt-0.5 truncate text-[9px] text-[#a6a49c]">{artistName}</p>
+        <p className="mt-1.5 text-[7px] uppercase tracking-[0.16em] text-[#8f9b72]">
+          {isPlaying ? 'Now playing' : 'On pause'}
+        </p>
       </div>
     </div>
-  );
-};
+
+    <div className="mx-2.5 flex h-9 items-end gap-[3px] border-y border-white/[0.08] bg-black/20 px-2 pb-1 pt-1.5">
+      {WINAMP_LEVELS.map((level, index) => (
+        <span
+          key={index}
+          className={cn(
+            'h-full flex-1 origin-bottom rounded-t-[1px] bg-[#a4b77a]/80',
+            isPlaying && 'lyra-eq-bar'
+          )}
+          style={{ transform: `scaleY(${level / 100})`, animationDelay: `${index * 65}ms` }}
+        />
+      ))}
+    </div>
+
+    <div className="flex items-center justify-between px-2.5 py-2">
+      <span className="text-[8px] tabular-nums text-[#a6a49c]">01:24 <span className="text-[#686970]">/ 03:42</span></span>
+      <span className="flex items-center gap-1.5 text-[#d1d0c9]">
+        <SkipBack size={12} strokeWidth={1.8} />
+        <span className="flex h-6 w-6 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] text-[#f0eee6]">
+          {isPlaying ? <Pause size={12} fill="currentColor" /> : <Play size={12} fill="currentColor" />}
+        </span>
+        <SkipForward size={12} strokeWidth={1.8} />
+      </span>
+    </div>
+
+    <div className="h-[3px] bg-black/30">
+      <div className="h-full w-[38%] bg-[#a4b77a]" />
+    </div>
+  </div>
+);
 
 export const RetroDeck: React.FC<RetroDeckProps> = ({
   artwork, title, artistName, isPlaying, mode, className

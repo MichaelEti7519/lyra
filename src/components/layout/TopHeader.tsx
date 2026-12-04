@@ -57,7 +57,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onNavigate, onOpenAccount,
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center gap-3 border-b border-line/70 bg-canvas/82 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-[68px] shrink-0 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-6 lg:px-8">
       <button
         type="button"
         onClick={() => onNavigate('home')}
@@ -126,10 +126,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onNavigate, onOpenAccount,
           onClick={() => onNavigate('settings')}
           aria-label="Account and settings"
           className={cn(
-            'ml-1 hidden h-9 w-9 items-center justify-center rounded-full border border-accent/25 bg-gradient-to-br from-accent/25 to-surface-2 text-xs font-bold text-ink shadow-sm transition-all hover:scale-[1.04] hover:border-accent/40 md:flex'
+            'ml-1 hidden h-9 w-9 items-center justify-center rounded-full border border-line bg-surface-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong md:flex'
           )}
         >
-          L
+          {(userPreferences.userName || 'L').charAt(0).toUpperCase()}
         </button>
 
         {onOpenAccount && (
@@ -139,7 +139,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({ onNavigate, onOpenAccount,
             aria-label="Open account menu"
             className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold text-ink md:hidden"
           >
-            L
+            {(userPreferences.userName || 'L').charAt(0).toUpperCase()}
           </button>
         )}
       </div>

@@ -134,7 +134,7 @@ export const MobileSideDrawer: React.FC<MobileSideDrawerProps> = ({
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-ink">Lyra listener</p>
-                  <p className="truncate text-xs text-faint">Free plan</p>
+                  <p className="truncate text-xs text-faint">Local profile</p>
                 </div>
               </div>
 

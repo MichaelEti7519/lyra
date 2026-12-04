@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowDownToLine,
   BadgeCheck,
@@ -31,7 +30,7 @@ interface ArtistPageProps {
 }
 
 const heroButton =
-  'inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-all shadow-sm';
+  'inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-sm font-semibold transition-colors active:scale-[0.98]';
 
 export const ArtistPage: React.FC<ArtistPageProps> = ({
   artistId,
@@ -83,7 +82,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
   return (
     <div className="space-y-10 animate-fade-in">
       {/* Hero Header */}
-      <section className="relative isolate flex min-h-[360px] items-end overflow-hidden rounded-3xl border border-line shadow-2xl sm:min-h-[420px]">
+      <section className="relative isolate flex min-h-[360px] items-end overflow-hidden rounded-2xl sm:min-h-[420px]">
         <img
           src={artist.image}
           alt={artist.name}
@@ -97,17 +96,17 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
         <div className="relative z-10 w-full p-6 sm:p-10 lg:p-12">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-white/80">
             {artist.verified && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md shadow-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-black/50 px-2.5 py-1 text-xs font-semibold text-white">
                 <BadgeCheck size={14} className="text-accent" />
                 Verified Artist
               </span>
             )}
-            <span className="rounded-full bg-black/40 backdrop-blur-md px-3 py-1 border border-white/15">
+            <span className="rounded-md bg-black/50 px-2.5 py-1">
               {artist.genres.join(' · ')}
             </span>
           </div>
 
-          <h1 className="text-serif mt-3 text-[42px] font-bold leading-none text-white sm:text-[60px] lg:text-[72px] drop-shadow-md">
+          <h1 className="text-serif mt-3 text-[42px] leading-none text-white sm:text-[56px] lg:text-[64px]">
             {artist.name}
           </h1>
 
@@ -126,33 +125,26 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
               onClick={() => popularTracks[0] && playTrack(popularTracks[0], popularTracks)}
               className={`${heroButton} bg-accent text-accent-contrast hover:brightness-110`}
             >
               <Play size={16} fill="currentColor" className="ml-0.5" />
               Play
-            </motion.button>
+            </button>
 
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
               onClick={() => popularTracks[0] && startSmartRadio(popularTracks[0])}
-              className={`${heroButton} border border-white/25 bg-black/40 text-white backdrop-blur-md hover:bg-black/60`}
+              className={`${heroButton} border border-white/35 bg-black/45 text-white hover:bg-black/65`}
             >
               <Radio size={16} />
               Radio
-            </motion.button>
+            </button>
 
-            {/* Dynamic Follow Button with hover toggle state */}
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.94 }}
               onMouseEnter={() => setIsFollowBtnHovered(true)}
               onMouseLeave={() => setIsFollowBtnHovered(false)}
               onClick={() => toggleFollowArtist(artist.id)}
@@ -162,7 +154,7 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
                   ? isFollowBtnHovered
                     ? 'border-danger/50 bg-danger/20 text-danger'
                     : 'border-accent/50 bg-accent/20 text-accent'
-                  : 'border-white/30 bg-black/40 text-white hover:bg-black/60'
+                  : 'border-white/35 bg-black/45 text-white hover:bg-black/65'
               }`}
             >
               {isFollowed ? (
@@ -183,37 +175,33 @@ export const ArtistPage: React.FC<ArtistPageProps> = ({
                   <span>Follow</span>
                 </>
               )}
-            </motion.button>
+            </button>
 
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
               onClick={toggleDownloadPopular}
               aria-pressed={allDownloaded}
               aria-label={allDownloaded ? 'Remove popular tracks download' : 'Download popular tracks'}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/60"
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/35 bg-black/45 text-white transition-colors hover:bg-black/65"
             >
               {allDownloaded ? <CheckCircle2 size={18} className="text-accent" /> : <ArrowDownToLine size={18} />}
-            </motion.button>
+            </button>
 
-            <motion.button
+            <button
               type="button"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.92 }}
               onClick={share}
               aria-label="Share artist"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/60"
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/35 bg-black/45 text-white transition-colors hover:bg-black/65"
             >
               <Share2 size={17} />
-            </motion.button>
+            </button>
           </div>
         </div>
       </section>
 
       {/* Popular Tracks */}
       <section className="space-y-4">
-        <SectionHeader title="Popular tracks" subtitle="Most streamed across LYRA" />
+        <SectionHeader title="Popular tracks" subtitle="Popular in the LYRA catalogue" />
         <div className="rounded-2xl border border-line bg-surface p-2">
           {popularTracks.map((song, index) => (
             <TrackRow

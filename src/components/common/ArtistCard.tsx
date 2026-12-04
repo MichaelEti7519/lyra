@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { BadgeCheck, Check, Play, UserCheck, UserPlus, UserX } from 'lucide-react';
 import { Artist, ActiveView } from '../../types';
 import { useLibrary } from '../../context/LibraryContext';
@@ -23,13 +22,11 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
 }) => {
   const { isArtistFollowed, toggleFollowArtist } = useLibrary();
   const { playTrack } = usePlayer();
-  const [isHovered, setIsHovered] = useState(false);
   const [isBtnHovered, setIsBtnHovered] = useState(false);
 
   const isFollowed = isArtistFollowed(artist.id);
 
-  const handlePlayArtist = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handlePlayArtist = () => {
     const artistSongs = SONGS.filter(
       s => s.artistId === artist.id || artist.popularTrackIds.includes(s.id)
     );
@@ -38,28 +35,26 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
     }
   };
 
-  const handleFollowToggle = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    toggleFollowArtist(artist.id);
-  };
+  const handleFollowToggle = () => toggleFollowArtist(artist.id);
 
   if (variant === 'compact') {
     return (
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => onNavigate('artist', artist.id)}
-        onKeyDown={e => e.key === 'Enter' && onNavigate('artist', artist.id)}
+      <article
         className={cn(
-          'group flex items-center justify-between gap-3 rounded-xl border border-line/60 bg-surface/50 p-2.5 transition-all hover:bg-surface-2 hover:border-line-strong cursor-pointer',
+          'group flex items-center justify-between gap-3 rounded-xl p-2.5 transition-colors hover:bg-surface-2',
           className
         )}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={() => onNavigate('artist', artist.id)}
+          aria-label={`View ${artist.name}`}
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+        >
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
             <img
               src={artist.image}
-              alt={artist.name}
+              alt=""
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </div>
@@ -74,14 +69,13 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
               {formatPlays(artist.monthlyListeners)} listeners
             </span>
           </div>
-        </div>
+        </button>
 
-        <motion.button
+        <button
           type="button"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
           onClick={handleFollowToggle}
           aria-label={isFollowed ? `Unfollow ${artist.name}` : `Follow ${artist.name}`}
+          aria-pressed={isFollowed}
           className={cn(
             'shrink-0 flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all',
             isFollowed
@@ -91,66 +85,59 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
         >
           {isFollowed ? <Check size={12} /> : <UserPlus size={12} />}
           <span>{isFollowed ? 'Following' : 'Follow'}</span>
-        </motion.button>
-      </div>
+        </button>
+      </article>
     );
   }
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={() => onNavigate('artist', artist.id)}
-      onKeyDown={e => e.key === 'Enter' && onNavigate('artist', artist.id)}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+    <article
       className={cn(
-        'group relative flex flex-col justify-between rounded-2xl border border-line/60 bg-surface/50 p-4 transition-all duration-300 hover:border-line-strong hover:bg-surface-2 hover:shadow-lg cursor-pointer',
+        'group flex flex-col rounded-xl p-3 transition-colors duration-200 hover:bg-surface-2/70',
         className
       )}
     >
-      {/* Top Section: Avatar & Play Button */}
-      <div className="relative aspect-square w-full overflow-hidden rounded-full bg-surface-2 shadow-inner">
-        <img
-          src={artist.image}
-          alt={artist.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-
-        {artist.verified && (
-          <div
-            title="Verified Artist"
-            className="absolute top-2 right-2 rounded-full bg-black/60 p-1 backdrop-blur-md shadow-xs text-accent"
-          >
-            <BadgeCheck size={15} />
-          </div>
-        )}
-
-        {/* Hover Floating Play Button */}
-        <motion.button
+      <div className="relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-full bg-surface-2">
+        <button
+          type="button"
+          onClick={() => onNavigate('artist', artist.id)}
+          aria-label={`View ${artist.name}`}
+          className="absolute inset-0 w-full rounded-full focus-visible:outline-offset-4"
+        >
+          <img
+            src={artist.image}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+          {artist.verified && (
+            <span
+              aria-label="Verified artist"
+              className="absolute right-2 top-2 rounded-full bg-black/65 p-1 text-white"
+            >
+              <BadgeCheck size={15} />
+            </span>
+          )}
+        </button>
+        <button
           type="button"
           onClick={handlePlayArtist}
           aria-label={`Play hits by ${artist.name}`}
-          initial={{ opacity: 0, scale: 0.8, y: 8 }}
-          animate={{
-            opacity: isHovered ? 1 : 0,
-            scale: isHovered ? 1 : 0.8,
-            y: isHovered ? 0 : 8
-          }}
-          transition={{ duration: 0.2 }}
-          className="absolute bottom-2 right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-contrast shadow-floating hover:scale-105 active:scale-95"
+          className="absolute bottom-2 right-2 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-canvas transition-colors hover:bg-accent hover:text-accent-contrast active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         >
-          <Play size={18} fill="currentColor" className="ml-0.5" />
-        </motion.button>
+          <Play size={16} fill="currentColor" className="ml-0.5" />
+        </button>
       </div>
 
-      {/* Details Section */}
-      <div className="mt-3.5 flex flex-col items-center text-center">
+      <div className="mt-3 flex flex-col items-center text-center">
         <div className="flex items-center justify-center gap-1.5 w-full">
-          <span className="truncate text-sm font-bold text-ink group-hover:text-accent transition-colors">
+          <button
+            type="button"
+            onClick={() => onNavigate('artist', artist.id)}
+            className="truncate text-sm font-semibold text-ink transition-colors hover:text-accent"
+          >
             {artist.name}
-          </span>
+          </button>
           {artist.verified && <BadgeCheck size={14} className="text-accent shrink-0" />}
         </div>
 
@@ -163,18 +150,16 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
         </p>
       </div>
 
-      {/* Follow Button */}
-      <div className="mt-3.5 flex items-center justify-center pt-2 border-t border-line/40">
-        <motion.button
+      <div className="mt-3 flex items-center justify-center">
+        <button
           type="button"
           onClick={handleFollowToggle}
           onMouseEnter={() => setIsBtnHovered(true)}
           onMouseLeave={() => setIsBtnHovered(false)}
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.94 }}
           aria-label={isFollowed ? `Unfollow ${artist.name}` : `Follow ${artist.name}`}
+          aria-pressed={isFollowed}
           className={cn(
-            'flex w-full items-center justify-center gap-1.5 rounded-full py-1.5 text-xs font-semibold transition-all shadow-xs',
+            'flex w-full items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-semibold transition-colors',
             isFollowed
               ? isBtnHovered
                 ? 'border border-danger/40 bg-danger/15 text-danger'
@@ -200,8 +185,8 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
               <span>Follow</span>
             </>
           )}
-        </motion.button>
+        </button>
       </div>
-    </div>
+    </article>
   );
 };

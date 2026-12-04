@@ -19,8 +19,8 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 }) => (
   <div className={cn('flex items-end justify-between gap-4', className)}>
     <div className="min-w-0">
-      <h2 className="text-serif text-[22px] leading-tight text-ink sm:text-[26px]">{title}</h2>
-      {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
+      <h2 className="text-[18px] font-semibold leading-snug text-ink sm:text-[20px]">{title}</h2>
+      {subtitle && <p className="mt-1 text-[13px] leading-relaxed text-muted">{subtitle}</p>}
     </div>
 
     {actionLabel && onAction && (

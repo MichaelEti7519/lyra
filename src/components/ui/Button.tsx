@@ -5,7 +5,7 @@ type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const baseStyles =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-45';
+  'inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:opacity-45';
 
 const variantStyles: Record<ButtonVariant, string> = {
   primary: 'bg-ink text-canvas hover:bg-ink/90',

@@ -12,19 +12,32 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { cn } from '../utils/cn';
 
 interface DiscoverPageProps {
+  initialGenreId?: string;
   onNavigate: (view: ActiveView, entityId?: string) => void;
   onOpenAddToPlaylist: (song: Song) => void;
 }
 
-export const DiscoverPage: React.FC<DiscoverPageProps> = ({ onNavigate, onOpenAddToPlaylist }) => {
+const genreMatches: Record<string, (song: Song) => boolean> = {
+  afrobeats: song => /afro|amapiano/i.test(song.genre),
+  'hip-hop': song => /hip.?hop/i.test(song.genre),
+  pop: song => /pop|indie|synthwave|rock/i.test(song.genre),
+  rnb: song => /r&b|soul/i.test(song.genre),
+  'lo-fi': song => /lo-fi/i.test(song.genre),
+  classical: song => /classical|piano/i.test(song.genre),
+  podcasts: song => song.type === 'podcast'
+};
+
+export const DiscoverPage: React.FC<DiscoverPageProps> = ({
+  initialGenreId,
+  onNavigate,
+  onOpenAddToPlaylist
+}) => {
   const { playTrack, startSmartRadio, currentTrack } = usePlayer();
-  const [selectedGenreId, setSelectedGenreId] = useState<string | null>(null);
+  const [selectedGenreId, setSelectedGenreId] = useState<string | null>(initialGenreId ?? null);
 
   const selectedGenre = GENRES.find(genre => genre.id === selectedGenreId) ?? null;
   const displayedSongs = selectedGenre
-    ? SONGS.filter(song =>
-        song.genre.toLowerCase().includes(selectedGenre.name.split(' ')[0].toLowerCase())
-      )
+    ? SONGS.filter(genreMatches[selectedGenre.id] ?? (() => false))
     : SONGS;
 
   return (
@@ -116,7 +129,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({ onNavigate, onOpenAd
           subtitle={
             selectedGenre
               ? selectedGenre.tagline
-              : 'The tracks moving fastest across the catalogue this week'
+              : 'Browse tracks from across the LYRA catalogue'
           }
           actionLabel={displayedSongs.length > 8 ? 'Play all' : undefined}
           onAction={

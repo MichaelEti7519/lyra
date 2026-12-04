@@ -172,7 +172,6 @@ export interface UserPreferences {
   playbackSpeed: number; // 0.75 - 1.5
   audioPreset: AudioPreset;
   vinylStopEffect: boolean;
-  audioQuality: 'High (320 kbps)' | 'Standard (160 kbps)' | 'Data saver (96 kbps)';
   autoplay: boolean;
   defaultShuffle: boolean;
   volume: number;

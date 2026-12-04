@@ -216,6 +216,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <div className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4 no-scrollbar">
           <NavItem
+            icon={Library}
+            label="All music"
+            active={activeView === 'library' && !activeEntityId}
+            onClick={() => onNavigate('library')}
+          />
+          <NavItem
             icon={Heart}
             label="Liked songs"
             active={activeView === 'liked-songs'}
@@ -232,8 +238,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <NavItem
             icon={ArrowDownToLine}
             label="Downloads"
-            active={false}
-            onClick={() => onNavigate('library')}
+            active={activeView === 'library' && activeEntityId === 'downloads'}
+            onClick={() => onNavigate('library', 'downloads')}
             trailing={downloadedSongIds.length}
           />
 
@@ -350,7 +356,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {currentTrack && isPlaying ? currentTrack.title : (userPreferences.userName || 'Lyra Listener')}
               </span>
               <span className="block truncate text-[11px] text-faint">
-                {currentTrack && isPlaying ? currentTrack.artistName : 'Free Plan'}
+                {currentTrack && isPlaying ? currentTrack.artistName : 'Local profile'}
               </span>
             </span>
             {isPlaying && <MiniEqualizer />}

@@ -236,7 +236,6 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       playbackSpeed: 1.0,
       audioPreset: 'flat',
       vinylStopEffect: false,
-      audioQuality: 'High (320 kbps)',
       autoplay: true,
       defaultShuffle: false,
       volume: 0.8,

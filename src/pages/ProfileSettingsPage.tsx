@@ -3,7 +3,6 @@ import {
   ArrowDownToLine,
   AudioLines,
   Check,
-  Headphones,
   RotateCcw,
   Sliders,
   Smartphone,
@@ -25,13 +24,7 @@ interface ProfileSettingsPageProps {
   onNavigate: (view: ActiveView, entityId?: string) => void;
 }
 
-const QUALITY_OPTIONS: Array<{ value: UserPreferences['audioQuality']; label: string; note: string }> = [
-  { value: 'High (320 kbps)', label: 'High', note: '320 kbps · best for most connections' },
-  { value: 'Standard (160 kbps)', label: 'Standard', note: '160 kbps · balanced data use' },
-  { value: 'Data saver (96 kbps)', label: 'Data saver', note: '96 kbps · mobile networks' }
-];
-
-const settingCard = 'rounded-2xl border border-line bg-surface p-5';
+const settingCard = 'rounded-xl border border-line bg-surface p-4 sm:p-5';
 const settingRow = 'flex items-start justify-between gap-4';
 
 export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavigate }) => {
@@ -65,11 +58,6 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
     window.setTimeout(() => setToast(null), 2400);
   };
 
-  const setQuality = (quality: UserPreferences['audioQuality']) => {
-    updatePreferences({ audioQuality: quality });
-    showToast(`Streaming quality: ${quality}`);
-  };
-
   const setCrossfade = (seconds: number, announce = false) => {
     const clamped = Math.max(0, Math.min(12, Math.round(seconds)));
     updatePreferences({ crossfadeDuration: clamped });
@@ -80,14 +68,15 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
 
   const resetPreferences = () => {
     updatePreferences({
-      theme: 'dark',
-      audioQuality: 'High (320 kbps)',
+      playbackSpeed: 1,
+      audioPreset: 'flat',
+      vinylStopEffect: false,
       autoplay: true,
       defaultShuffle: false,
       volume: 0.8,
       crossfadeDuration: 4
     });
-    showToast('Preferences reset');
+    showToast('Playback settings reset');
   };
 
   return (
@@ -110,16 +99,18 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
       </header>
 
       {/* Profile */}
-      <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent">
             <User size={28} />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-semibold text-ink">Lyra listener</h2>
+              <h2 className="text-lg font-semibold text-ink">
+                {userPreferences.userName || 'Lyra listener'}
+              </h2>
               <span className="rounded-full border border-line bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-muted">
-                Free plan
+                Local profile
               </span>
             </div>
             <p className="mt-1 text-sm text-muted">
@@ -135,7 +126,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
             { label: 'Following', value: followedArtistIds.length },
             { label: 'Plays', value: history.length }
           ].map(stat => (
-            <div key={stat.label} className="rounded-xl bg-surface-2 px-3 py-2.5">
+            <div key={stat.label} className="rounded-lg bg-surface-2 px-3 py-2.5">
               <dt className="text-xs text-muted">{stat.label}</dt>
               <dd className="mt-0.5 text-lg font-semibold tabular-nums text-ink">{stat.value}</dd>
             </div>
@@ -144,10 +135,10 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
       </section>
 
       {/* Customization Studio Banner */}
-      <section className="rounded-2xl border border-accent/30 bg-gradient-to-r from-accent/15 via-surface to-surface p-5 sm:p-6">
+      <section className="rounded-xl border border-line bg-surface-2 p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-contrast shadow-sm">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-contrast">
               <Palette size={20} />
             </span>
             <div>
@@ -196,42 +187,12 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
       <section className="space-y-4">
         <SectionHeader title="Playback" subtitle="Audio quality and transition behaviour" />
 
-        <div className={cn(settingCard, 'space-y-4')}>
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-2 text-accent">
-              <Headphones size={17} />
-            </span>
-            <div>
-              <h3 className="text-sm font-semibold text-ink">Streaming quality</h3>
-              <p className="text-xs text-muted">Applies to new playback sessions</p>
-            </div>
-          </div>
-
-          <div className="grid gap-2">
-            {QUALITY_OPTIONS.map(option => {
-              const isActive = userPreferences.audioQuality === option.value;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => setQuality(option.value)}
-                  aria-pressed={isActive}
-                  className={cn(
-                    'flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors',
-                    isActive
-                      ? 'border-accent bg-accent/10'
-                      : 'border-line hover:border-line-strong hover:bg-surface-2'
-                  )}
-                >
-                  <span>
-                    <span className="block text-sm font-medium text-ink">{option.label}</span>
-                    <span className="block text-xs text-muted">{option.note}</span>
-                  </span>
-                  {isActive && <Check size={16} className="shrink-0 text-accent" />}
-                </button>
-              );
-            })}
-          </div>
+        <div className={cn(settingCard, 'space-y-2')}>
+          <h3 className="text-sm font-semibold text-ink">Audio quality</h3>
+          <p className="text-xs leading-relaxed text-muted">
+            The current demo catalogue has a single source per track, so bitrate selection is not
+            available yet.
+          </p>
         </div>
 
         <div className={cn(settingCard, 'space-y-4')}>
@@ -330,7 +291,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
                 <p className="mt-0.5 text-xs text-muted">
                   {isStandalone
                     ? 'Running as standalone application with local storage access'
-                    : 'Install on your phone or laptop home screen for full offline listening'}
+                    : 'Install on your home screen; downloaded tracks stay available offline'}
                 </p>
               </div>
             </div>
@@ -417,7 +378,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({ onNavi
         <p className="text-xs text-muted">Preferences are saved in this browser.</p>
         <Button variant="ghost" size="sm" onClick={resetPreferences}>
           <RotateCcw size={14} />
-          Reset
+          Reset playback
         </Button>
       </div>
     </div>

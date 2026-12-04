@@ -6,7 +6,6 @@ import {
   Play,
   Radio,
   Shuffle,
-  Sparkles,
   Sliders
 } from 'lucide-react';
 import { ActiveView, Song, DashboardSectionId } from '../types';
@@ -57,32 +56,22 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   // ─── SPOTLIGHT HERO ────────────────────────────────────────────────────────
   const renderSpotlight = () => (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-line-strong/70 bg-surface p-6 shadow-floating sm:p-8 lg:min-h-[390px] lg:p-10">
-      <img
-        src={featuredAlbum.artwork}
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-3xl"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/92 to-surface/20" />
-      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full border border-accent/20 bg-accent/5 blur-2xl" />
-
-      <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-center">
+    <section className="overflow-hidden border-y border-line bg-surface-2 p-5 sm:p-8 lg:min-h-[340px] lg:p-10">
+      <div className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-x-4 gap-y-0 sm:grid-cols-1 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-center">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-accent/20 bg-accent/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
-            <Sparkles size={14} />
-            Spotlight
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+            Featured release
           </p>
 
-          <h2 className="text-serif mt-4 text-[38px] leading-[0.96] text-ink sm:text-[50px] lg:text-[58px]">
+          <h2 className="text-serif mt-3 text-[30px] leading-[1.02] text-ink sm:mt-4 sm:text-[44px] sm:leading-[1.02] lg:text-[52px]">
             {featuredAlbum.title}
           </h2>
 
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px]">
+          <p className="mt-2 line-clamp-2 max-w-xl text-[13px] leading-relaxed text-muted sm:mt-4 sm:line-clamp-none sm:text-[15px]">
             {featuredAlbum.description}
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-faint">
+          <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-faint sm:mt-4 sm:text-xs">
             <button
               type="button"
               onClick={() => onNavigate('artist', featuredAlbum.artistId)}
@@ -98,10 +87,11 @@ export const HomePage: React.FC<HomePageProps> = ({
             <span>{featuredAlbum.trackIds.length} tracks</span>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
             <Button
               variant="primary"
-              size="lg"
+              size="md"
+              className="sm:h-12 sm:px-6"
               onClick={() =>
                 playTrack(featuredSong, SONGS.filter(s => s.albumId === featuredAlbum.id))
               }
@@ -111,7 +101,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             </Button>
             <Button
               variant="ghost"
-              size="lg"
+              size="md"
+              className="sm:h-12 sm:px-6"
               onClick={() => onNavigate('album', featuredAlbum.id)}
             >
               View tracklist
@@ -124,12 +115,12 @@ export const HomePage: React.FC<HomePageProps> = ({
           type="button"
           onClick={() => onNavigate('album', featuredAlbum.id)}
           aria-label={`Open ${featuredAlbum.title}`}
-          className="group mx-auto w-full max-w-[260px] focus:outline-hidden"
+          className="group col-start-2 row-start-1 mx-auto w-[88px] sm:col-auto sm:row-auto sm:w-full sm:max-w-[240px]"
         >
           <img
             src={featuredAlbum.artwork}
             alt={featuredAlbum.title}
-            className="aspect-square w-full rounded-[22px] border border-white/10 object-cover shadow-[0_30px_70px_-28px_rgba(0,0,0,0.85)] transition-transform duration-500 group-hover:scale-[1.025]"
+            className="aspect-square w-full rounded-lg object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
         </button>
       </div>
@@ -200,49 +191,44 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="divide-y divide-line border-y border-line">
         {PODCAST_SHOWS.map(show => {
           const ep = SONGS.find(s => s.artistId === show.id);
           return (
-            <div
+            <article
               key={show.id}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-4 transition-all hover:border-line-strong hover:bg-surface-2"
+              className="flex items-center gap-3 py-3 sm:gap-4"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-3">
                 <img
                   src={show.artwork}
                   alt={show.title}
-                  className="h-16 w-16 shrink-0 rounded-xl object-cover shadow-sm"
+                  className="h-12 w-12 shrink-0 rounded-md object-cover"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
-                    {show.category}
-                  </span>
-                  <h3 className="truncate text-sm font-semibold text-ink group-hover:text-accent transition-colors">
+                  <p className="truncate text-sm font-semibold text-ink">
                     {show.title}
-                  </h3>
-                  <p className="truncate text-xs text-muted">{show.host}</p>
+                  </p>
+                  <p className="truncate text-xs text-muted">{show.host} · {show.category}</p>
                 </div>
               </div>
-
-              <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-faint">
+              <p className="hidden max-w-xs flex-1 truncate text-xs text-faint lg:block">
                 {show.description}
               </p>
-
-              <div className="mt-4 flex items-center justify-between pt-2 border-t border-line/50">
-                <span className="text-[11px] text-faint">{show.totalEpisodes} episodes</span>
-                {ep && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => playTrack(ep, podcastTracks)}
-                  >
-                    <Play size={13} fill="currentColor" />
-                    Listen
-                  </Button>
-                )}
-              </div>
-            </div>
+              <span className="hidden text-xs tabular-nums text-faint sm:block">
+                {show.totalEpisodes} episodes
+              </span>
+              {ep && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => playTrack(ep, podcastTracks)}
+                >
+                  <Play size={13} fill="currentColor" />
+                  Listen
+                </Button>
+              )}
+            </article>
           );
         })}
       </div>
@@ -344,10 +330,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   ];
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-9 sm:space-y-12">
       {/* Header & Filter Switcher */}
-      <header className="space-y-5">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <header className="space-y-4 sm:space-y-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-faint">
               {getFormattedDate()}
@@ -355,8 +341,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             <h1 className="text-serif mt-2 text-[32px] leading-none text-ink sm:text-[40px]">
               {getGreeting()}
             </h1>
-            <p className="mt-2 text-sm text-muted">
-              Personalized for you based on real human listening sessions.
+            <p className="mt-2 max-w-[36rem] text-sm leading-relaxed text-muted">
+              Based on your recent plays, likes, and followed artists.
             </p>
           </div>
 

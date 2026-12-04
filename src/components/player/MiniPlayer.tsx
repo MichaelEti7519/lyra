@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDownToLine,
   CheckCircle2,
@@ -19,7 +20,8 @@ import {
   SkipForward,
   Volume1,
   Volume2,
-  VolumeX
+  VolumeX,
+  X
 } from 'lucide-react';
 import { usePlayer } from '../../context/PlayerContext';
 import { useLibrary } from '../../context/LibraryContext';
@@ -27,9 +29,11 @@ import { formatDuration } from '../../utils/formatters';
 import { IconButton } from '../ui/Button';
 import { Menu } from '../ui/Menu';
 import { Scrubber } from './Scrubber';
+import { LyricsView } from './LyricsView';
 
 /** Desktop player bar: identity on the left, transport in the middle, extras on the right. */
 export const MiniPlayer: React.FC = () => {
+  const shouldReduceMotion = useReducedMotion();
   const {
     currentTrack,
     isPlaying,
@@ -62,7 +66,7 @@ export const MiniPlayer: React.FC = () => {
 
   if (!currentTrack) {
     return (
-      <div className="hidden h-[84px] shrink-0 items-center justify-center border-t border-line px-6 text-sm text-faint md:flex">
+      <div className="hidden h-[84px] shrink-0 items-center justify-center border-t border-line bg-surface/70 px-6 text-sm text-faint lg:flex">
         Nothing playing yet — pick a track to start.
       </div>
     );
@@ -76,14 +80,44 @@ export const MiniPlayer: React.FC = () => {
     <div
       role="region"
       aria-label="Player"
-      className="mx-3 mb-3 hidden h-[76px] shrink-0 items-center gap-4 rounded-[20px] border border-line-strong/70 bg-surface/95 px-3 shadow-floating backdrop-blur-2xl md:flex lg:mx-4 lg:px-4"
+      className="relative hidden h-[88px] shrink-0 items-center gap-6 border-t border-line bg-surface/90 px-5 backdrop-blur-2xl lg:flex lg:px-7"
     >
+      <AnimatePresence initial={false}>
+        {showLyrics && (
+          <motion.section
+            aria-label="Lyrics"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute bottom-[calc(100%+12px)] right-5 z-40 flex h-[330px] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_16px_48px_-16px_rgba(0,0,0,0.42)] lg:right-7"
+          >
+            <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+              <img
+                src={currentTrack.artwork}
+                alt=""
+                className="h-9 w-9 shrink-0 rounded-lg object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent">Lyrics</p>
+                <p className="truncate text-xs font-medium text-ink">{currentTrack.title}</p>
+                <p className="truncate text-[11px] text-muted">{currentTrack.artistName}</p>
+              </div>
+              <IconButton label="Close lyrics" size="sm" onClick={() => toggleLyrics(false)}>
+                <X size={16} />
+              </IconButton>
+            </header>
+            <LyricsView song={currentTrack} isCompact className="min-h-0 flex-1" />
+          </motion.section>
+        )}
+      </AnimatePresence>
+
       {/* Now playing */}
-      <div className="flex min-w-0 flex-1 items-center gap-3 md:w-[26%] md:flex-none">
+      <div className="flex min-w-0 flex-1 basis-0 items-center gap-3">
         <button
           type="button"
           onClick={() => toggleExpanded(true)}
-          className="group relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[14px] bg-surface-2 ring-1 ring-line"
+          className="group relative h-12 w-12 shrink-0 overflow-hidden rounded-[10px] bg-surface-2 ring-1 ring-line"
           aria-label="Open now playing"
         >
           <img
@@ -119,7 +153,7 @@ export const MiniPlayer: React.FC = () => {
       </div>
 
       {/* Transport */}
-      <div className="flex w-full max-w-[560px] flex-col items-center gap-1">
+      <div className="flex min-w-0 flex-[1.35] flex-col items-center gap-1">
         <div className="flex items-center gap-2 sm:gap-3">
           <IconButton
             label={shuffle ? 'Disable shuffle' : 'Enable shuffle'}
@@ -176,15 +210,12 @@ export const MiniPlayer: React.FC = () => {
       </div>
 
       {/* Extras */}
-      <div className="flex flex-1 items-center justify-end gap-1 md:w-[26%] md:flex-none">
+      <div className="flex min-w-0 flex-1 basis-0 items-center justify-end gap-1">
         <IconButton
           label="Lyrics"
           size="sm"
           active={showLyrics}
-          onClick={() => {
-            toggleLyrics();
-            toggleExpanded(true);
-          }}
+          onClick={() => toggleLyrics(!showLyrics)}
         >
           <Mic2 size={17} strokeWidth={1.8} />
         </IconButton>

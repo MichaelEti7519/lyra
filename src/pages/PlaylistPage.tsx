@@ -87,21 +87,13 @@ export const PlaylistPage: React.FC<PlaylistPageProps> = ({
         Back to library
       </button>
 
-      <section className="relative isolate overflow-hidden rounded-2xl border border-line bg-surface">
-        <img
-          src={playlist.artwork}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-20 blur-3xl"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/90 to-surface/40" />
-
-        <div className="relative flex flex-col gap-6 p-5 sm:p-7 md:flex-row md:items-end md:gap-8 lg:p-8">
+      <section className="border-y border-line bg-surface-2">
+        <div className="flex flex-col gap-6 p-5 sm:p-7 md:flex-row md:items-end md:gap-8 lg:p-8">
           <div className="mx-auto w-40 shrink-0 sm:w-48 md:mx-0 md:w-52">
             <img
               src={playlist.artwork}
               alt={playlist.name}
-              className="aspect-square w-full rounded-xl object-cover shadow-floating"
+              className="aspect-square w-full rounded-lg object-cover"
             />
           </div>
 

@@ -28,14 +28,14 @@ export const MediaCard: React.FC<MediaCardProps> = ({
 }) => (
   <div
     className={cn(
-      'group relative flex flex-col rounded-[14px] p-2 transition-all duration-300 hover:-translate-y-1 hover:bg-surface-2/75',
+      'group relative flex flex-col rounded-xl p-2 transition-colors duration-200 hover:bg-surface-2/70',
       className
     )}
   >
     <div
       className={cn(
-        'relative aspect-square w-full overflow-hidden bg-surface-2 shadow-sm ring-1 ring-line/60',
-        round ? 'rounded-full' : 'rounded-[12px]'
+        'relative aspect-square w-full overflow-hidden bg-surface-2',
+        round ? 'rounded-full' : 'rounded-lg'
       )}
     >
       {artwork && (
@@ -44,7 +44,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
       )}
 
@@ -60,7 +60,7 @@ export const MediaCard: React.FC<MediaCardProps> = ({
           type="button"
           onClick={onPlay}
           aria-label={playLabel ?? `Play ${title}`}
-          className="absolute bottom-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-canvas shadow-floating transition-all hover:scale-105 active:scale-95 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:translate-y-0 sm:focus-visible:opacity-100"
+          className="absolute bottom-2 right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-ink text-canvas transition-colors hover:bg-accent hover:text-accent-contrast active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         >
           <Play size={16} fill="currentColor" className="ml-0.5" />
         </button>

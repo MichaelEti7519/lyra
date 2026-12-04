@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { WifiOff } from 'lucide-react';
 import { ActiveView, Song } from './types';
 import { PlayerProvider, usePlayer } from './context/PlayerContext';
@@ -34,6 +35,8 @@ const AppShell: React.FC = () => {
   const { showQueue, toggleQueue, togglePlay, isExpanded, toggleExpanded } = usePlayer();
   const { isOfflineMode, toggleOfflineMode, downloadedSongIds, shareEntity, closeShareModal } =
     useLibrary();
+  const libraryTab = (['all', 'liked', 'downloads', 'playlists', 'albums', 'artists'] as const)
+    .find(tab => tab === activeEntityId);
 
   const handleNavigate = useCallback((view: ActiveView, entityId?: string) => {
     setActiveView(view);
@@ -56,14 +59,6 @@ const AppShell: React.FC = () => {
         target?.tagName === 'INPUT' ||
         target?.tagName === 'TEXTAREA' ||
         target?.isContentEditable;
-// Register service worker (production only — avoids dev HMR conflicts)
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js')
-      .catch((err) => console.warn('SW registration failed:', err));
-  });
-}
       if (event.code === 'Space' && !isTyping) {
         // Let the focused control handle Space itself (buttons, switches, links).
         if (target?.closest('button, a, [role="switch"], [role="menu"]')) return;
@@ -192,7 +187,11 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
             )}
 
             {activeView === 'discover' && (
-              <DiscoverPage onNavigate={handleNavigate} onOpenAddToPlaylist={openAddToPlaylist} />
+              <DiscoverPage
+                initialGenreId={activeEntityId}
+                onNavigate={handleNavigate}
+                onOpenAddToPlaylist={openAddToPlaylist}
+              />
             )}
 
             {activeView === 'search' && (
@@ -206,7 +205,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
             {(activeView === 'library' || activeView === 'liked-songs') && (
               <LibraryPage
                 showOnlyLiked={activeView === 'liked-songs'}
-                initialTab={activeEntityId as any}
+                initialTab={libraryTab}
                 onNavigate={handleNavigate}
                 onOpenAddToPlaylist={openAddToPlaylist}
               />
@@ -274,10 +273,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 export default function App() {
   return (
-    <LibraryProvider>
-      <PlayerProvider>
-        <AppShell />
-      </PlayerProvider>
-    </LibraryProvider>
+    <MotionConfig reducedMotion="user">
+      <LibraryProvider>
+        <PlayerProvider>
+          <AppShell />
+        </PlayerProvider>
+      </LibraryProvider>
+    </MotionConfig>
   );
 }
