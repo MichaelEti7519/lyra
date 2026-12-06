@@ -3,7 +3,7 @@
  * with current artwork, lyric snippet, and color theme.
  * Users can copy to clipboard or download as an image.
  */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Download, Share2, X, Copy, Check } from 'lucide-react';
 import { Song } from '../../types';
@@ -26,13 +26,6 @@ const CARD_STYLES = [
   { id: 'minimal-white', label: 'Clean', bg: '#f8f8fc', text: '#15151f' },
 ];
 
-const LYRIC_PLACEHOLDER = [
-  '"Music is the shorthand of emotion."',
-  '"Without music, life would be a mistake."',
-  '"Where words fail, music speaks."',
-  '"One good thing about music — when it hits you, you feel no pain."',
-];
-
 export const VibeCardModal: React.FC<VibeCardModalProps> = ({
   song,
   isOpen,
@@ -43,18 +36,29 @@ export const VibeCardModal: React.FC<VibeCardModalProps> = ({
   const [selectedStyle, setSelectedStyle] = useState(CARD_STYLES[0]);
   const [customText, setCustomText] = useState(lyricSnippet ?? '');
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen) setCustomText(lyricSnippet ?? '');
+  }, [isOpen, lyricSnippet, song?.id]);
 
   if (!isOpen || !song) return null;
 
-  const displayText = customText || LYRIC_PLACEHOLDER[Math.floor(Math.random() * LYRIC_PLACEHOLDER.length)];
+  const displayText = customText || 'Music for this moment.';
 
-  const handleCopyText = () => {
+  const handleCopyText = async () => {
     const text = `🎵 ${song.title} — ${song.artistName}\n\n${displayText}\n\nShared via LYRA`;
-    navigator.clipboard.writeText(text).then(() => {
+    try {
+      await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
+      setCopyError(null);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error('Could not copy vibe card text:', error);
+      setCopied(false);
+      setCopyError('Could not access the clipboard. Check your browser permissions and try again.');
+    }
   };
 
   const handleShare = async () => {
@@ -85,6 +89,9 @@ export const VibeCardModal: React.FC<VibeCardModalProps> = ({
         />
 
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vibe-card-title"
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95 }}
@@ -94,10 +101,15 @@ export const VibeCardModal: React.FC<VibeCardModalProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>
-              <h2 className="text-sm font-bold text-ink">Vibe Card</h2>
+              <h2 id="vibe-card-title" className="text-sm font-semibold text-ink">Vibe Card</h2>
               <p className="text-xs text-muted">Create a shareable card for this track</p>
             </div>
-            <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-faint hover:bg-surface-2 hover:text-ink">
+            <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close vibe card"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-faint hover:bg-surface-2 hover:text-ink"
+            >
               <X size={16} />
             </button>
           </div>
@@ -209,6 +221,11 @@ export const VibeCardModal: React.FC<VibeCardModalProps> = ({
                 Share vibe
               </button>
             </div>
+            {copyError && (
+              <p role="status" className="text-xs text-danger">
+                {copyError}
+              </p>
+            )}
           </div>
         </motion.div>
       </div>

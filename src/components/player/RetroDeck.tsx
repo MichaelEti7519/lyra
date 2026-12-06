@@ -15,7 +15,7 @@ interface RetroDeckProps {
 
 /** A restrained turntable illustration with a slow, playback-linked record spin. */
 const VinylDeck: React.FC<{ artwork: string; isPlaying: boolean }> = ({ artwork, isPlaying }) => (
-  <div className="relative mx-auto flex aspect-square w-full max-w-[320px] items-center justify-center">
+  <div className="relative mx-auto flex aspect-square w-full items-center justify-center">
     <div className="absolute inset-[3%] rounded-[22px] border border-white/10 bg-[#282a2d] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_34px_rgba(0,0,0,0.24)]" />
     <div className="absolute inset-[10%] rounded-full border-[7px] border-[#3b3d41] bg-[#151619] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]" />
     <div className={cn(
@@ -54,7 +54,7 @@ const CassetteDeck: React.FC<{ artwork: string; isPlaying: boolean; title: strin
   const reelTransition = { repeat: Infinity, duration: 2.4, ease: 'linear' as const };
 
   return (
-    <div className="mx-auto w-full max-w-[340px]">
+    <div className="mx-auto w-full">
       {/* Cassette shell */}
       <div
         className="relative rounded-2xl border border-line shadow-2xl overflow-hidden p-5 pb-8"
@@ -116,7 +116,7 @@ const CassetteDeck: React.FC<{ artwork: string; isPlaying: boolean; title: strin
 
 /** A jewel case and satin-finish disc with a restrained cool-toned sheen. */
 const CDDeck: React.FC<{ artwork: string; isPlaying: boolean }> = ({ artwork, isPlaying }) => (
-  <div className="relative mx-auto aspect-square w-full max-w-[280px] rounded-[18px] border border-white/20 bg-[#25282d] p-[7%] shadow-[0_16px_34px_rgba(0,0,0,0.28)]">
+  <div className="relative mx-auto aspect-square w-full rounded-[18px] border border-white/20 bg-[#25282d] p-[7%] shadow-[0_16px_34px_rgba(0,0,0,0.28)]">
     <div className={cn(
       'relative aspect-square w-full rounded-full border border-white/35 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]',
       isPlaying && 'lyra-cd-spin'
@@ -149,7 +149,7 @@ const WinampDeck: React.FC<{ artwork: string; isPlaying: boolean; title: string;
 }) => (
   <div
     aria-hidden="true"
-    className="mx-auto w-full max-w-[320px] overflow-hidden rounded-xl border border-[#45474c] bg-[#1c1d21] font-mono text-[#d9d8d1] shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
+    className="mx-auto w-full overflow-hidden rounded-xl border border-[#45474c] bg-[#1c1d21] font-mono text-[#d9d8d1] shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
   >
     <div className="flex h-7 items-center justify-between border-b border-white/[0.08] bg-[#28292e] px-2.5">
       <span className="text-[8px] font-semibold tracking-[0.18em] text-[#c5c3b9]">LYRA / CLASSIC</span>

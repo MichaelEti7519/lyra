@@ -41,7 +41,7 @@ export const AlbumPage: React.FC<AlbumPageProps> = ({
   const playAlbum = (shuffleMode = false) => {
     if (albumSongs.length === 0) return;
     if (shuffleMode) {
-      toggleShuffle();
+      toggleShuffle(true);
       playTrack(albumSongs[Math.floor(Math.random() * albumSongs.length)], albumSongs);
     } else {
       playTrack(albumSongs[0], albumSongs);

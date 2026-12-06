@@ -84,7 +84,12 @@ class AudioEngine {
   }
 
   public getFrequencyData(): Uint8Array {
-    if (this.analyser && this.audioCtx && this.audioCtx.state === 'running') {
+    if (
+      this.analyser &&
+      this.activeDeck?.isSynthesizing &&
+      this.audioCtx &&
+      this.audioCtx.state === 'running'
+    ) {
       if (this.freqData.length !== this.analyser.frequencyBinCount) {
         this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
       }
@@ -95,7 +100,12 @@ class AudioEngine {
   }
 
   public getTimeDomainData(): Uint8Array {
-    if (this.analyser && this.audioCtx && this.audioCtx.state === 'running') {
+    if (
+      this.analyser &&
+      this.activeDeck?.isSynthesizing &&
+      this.audioCtx &&
+      this.audioCtx.state === 'running'
+    ) {
       const timeData = new Uint8Array(this.analyser.frequencyBinCount);
       (this.analyser as AnalyserNode).getByteTimeDomainData(timeData as any);
       return timeData;

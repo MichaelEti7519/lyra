@@ -93,7 +93,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const playCollection = (songs: Song[], shuffleMode = false) => {
     if (songs.length === 0) return;
     if (shuffleMode) {
-      toggleShuffle();
+      toggleShuffle(true);
       playTrack(songs[Math.floor(Math.random() * songs.length)], songs);
     } else {
       playTrack(songs[0], songs);

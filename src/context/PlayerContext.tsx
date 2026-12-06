@@ -34,7 +34,7 @@ interface PlayerContextType {
   seek: (seconds: number) => void;
   setVolume: (val: number) => void;
   toggleMute: () => void;
-  toggleShuffle: () => void;
+  toggleShuffle: (enabled?: boolean) => void;
   toggleRepeat: () => void;
   addToQueue: (song: Song) => void;
   removeFromQueue: (index: number) => void;
@@ -307,8 +307,8 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setIsMuted(prev => !prev);
   }, []);
 
-  const toggleShuffle = useCallback(() => {
-    setShuffle(prev => !prev);
+  const toggleShuffle = useCallback((enabled?: boolean) => {
+    setShuffle(prev => enabled ?? !prev);
   }, []);
 
   const toggleRepeat = useCallback(() => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDownToLine,
@@ -30,10 +30,21 @@ import { IconButton } from '../ui/Button';
 import { Menu } from '../ui/Menu';
 import { Scrubber } from './Scrubber';
 import { LyricsView } from './LyricsView';
+import { LiveVisualizer } from './LiveVisualizer';
 
 /** Desktop player bar: identity on the left, transport in the middle, extras on the right. */
 export const MiniPlayer: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
+  const [showWideVisualizer, setShowWideVisualizer] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1280px)');
+    const updateVisibility = () => setShowWideVisualizer(mediaQuery.matches);
+    updateVisibility();
+    mediaQuery.addEventListener('change', updateVisibility);
+    return () => mediaQuery.removeEventListener('change', updateVisibility);
+  }, []);
+
   const {
     currentTrack,
     isPlaying,
@@ -61,8 +72,14 @@ export const MiniPlayer: React.FC = () => {
     startSmartRadio
   } = usePlayer();
 
-  const { isSongLiked, toggleLikeSong, isSongDownloaded, toggleDownloadSong, openShareModal } =
-    useLibrary();
+  const {
+    isSongLiked,
+    toggleLikeSong,
+    isSongDownloaded,
+    toggleDownloadSong,
+    openShareModal,
+    userPreferences
+  } = useLibrary();
 
   if (!currentTrack) {
     return (
@@ -75,13 +92,25 @@ export const MiniPlayer: React.FC = () => {
   const isLiked = isSongLiked(currentTrack.id);
   const isDownloaded = isSongDownloaded(currentTrack.id);
   const VolumeIcon = isMuted || volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
+  const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
     <div
       role="region"
       aria-label="Player"
-      className="relative hidden h-[88px] shrink-0 items-center gap-6 border-t border-line bg-surface/90 px-5 backdrop-blur-2xl lg:flex lg:px-7"
+      className="relative isolate hidden h-[88px] shrink-0 items-center gap-6 overflow-hidden border-t border-line bg-surface/90 px-5 backdrop-blur-2xl lg:flex lg:px-7"
     >
+      {userPreferences.reactiveBackground && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <img
+            src={currentTrack.artwork}
+            alt=""
+            className="h-full w-full scale-125 object-cover opacity-65 blur-2xl saturate-150"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-canvas/60 via-canvas/70 to-canvas/80" />
+        </div>
+      )}
+
       <AnimatePresence initial={false}>
         {showLyrics && (
           <motion.section
@@ -90,7 +119,7 @@ export const MiniPlayer: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0, y: 8, scale: 0.98 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-[calc(100%+12px)] right-5 z-40 flex h-[330px] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_16px_48px_-16px_rgba(0,0,0,0.42)] lg:right-7"
+            className="absolute bottom-[calc(100%+12px)] right-5 z-40 flex h-[330px] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface/90 shadow-[0_16px_48px_-16px_rgba(0,0,0,0.42)] backdrop-blur-2xl lg:right-7"
           >
             <header className="flex items-center gap-3 border-b border-line px-4 py-3">
               <img
@@ -107,13 +136,13 @@ export const MiniPlayer: React.FC = () => {
                 <X size={16} />
               </IconButton>
             </header>
-            <LyricsView song={currentTrack} isCompact className="min-h-0 flex-1" />
+            <LyricsView song={currentTrack} isCompact isImmersive className="min-h-0 flex-1" />
           </motion.section>
         )}
       </AnimatePresence>
 
       {/* Now playing */}
-      <div className="flex min-w-0 flex-1 basis-0 items-center gap-3">
+      <div className="relative z-10 flex min-w-0 flex-1 basis-0 items-center gap-3">
         <button
           type="button"
           onClick={() => toggleExpanded(true)}
@@ -142,6 +171,17 @@ export const MiniPlayer: React.FC = () => {
           <p className="truncate text-[13px] text-muted">{currentTrack.artistName}</p>
         </div>
 
+        {showWideVisualizer && (
+          <div className="h-8 w-12 shrink-0" aria-hidden="true">
+            <LiveVisualizer
+              mode={userPreferences.bottomVisualizerStyle}
+              isPlaying={isPlaying}
+              showUnavailableMessage={false}
+              className="h-full w-full"
+            />
+          </div>
+        )}
+
         <IconButton
           label={isLiked ? 'Remove from liked songs' : 'Save to liked songs'}
           size="sm"
@@ -153,13 +193,13 @@ export const MiniPlayer: React.FC = () => {
       </div>
 
       {/* Transport */}
-      <div className="flex min-w-0 flex-[1.35] flex-col items-center gap-1">
+      <div className="relative z-10 flex min-w-0 flex-[1.35] flex-col items-center gap-1">
         <div className="flex items-center gap-2 sm:gap-3">
           <IconButton
             label={shuffle ? 'Disable shuffle' : 'Enable shuffle'}
             size="sm"
             active={shuffle}
-            onClick={toggleShuffle}
+            onClick={() => toggleShuffle()}
           >
             <Shuffle size={16} strokeWidth={1.8} />
           </IconButton>
@@ -210,7 +250,7 @@ export const MiniPlayer: React.FC = () => {
       </div>
 
       {/* Extras */}
-      <div className="flex min-w-0 flex-1 basis-0 items-center justify-end gap-1">
+      <div className="relative z-10 flex min-w-0 flex-1 basis-0 items-center justify-end gap-1">
         <IconButton
           label="Lyrics"
           size="sm"
@@ -301,6 +341,13 @@ export const MiniPlayer: React.FC = () => {
         >
           <Maximize2 size={17} />
         </IconButton>
+      </div>
+
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[2px] bg-line/40">
+        <div
+          className="h-full bg-accent transition-[width] duration-300"
+          style={{ width: `${progress}%` }}
+        />
       </div>
     </div>
   );

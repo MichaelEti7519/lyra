@@ -472,7 +472,7 @@ export const CustomizationPage: React.FC = () => {
           <div className="flex items-center justify-between gap-4 pb-3.5">
             <div>
               <p className="flex items-center gap-2 text-sm font-semibold text-ink"><Waves size={15} className="text-accent" />Reactive background</p>
-              <p className="text-xs text-muted">Canvas shifts with album art colors</p>
+              <p className="text-xs text-muted">Adds a soft album-art wash across the expanded and mini players</p>
             </div>
             <Switch
               checked={userPreferences.reactiveBackground}
@@ -526,7 +526,7 @@ export const CustomizationPage: React.FC = () => {
                       artwork={currentTrack?.artwork ?? HERO_ALBUM_IMG}
                       title={currentTrack?.title ?? 'Now playing'}
                       artistName={currentTrack?.artistName ?? 'LYRA'}
-                      isPlaying={false}
+                      isPlaying={isPlaying && userPreferences.deckMode === d.id}
                       mode={d.id}
                     />
                   </span>
@@ -808,7 +808,7 @@ export const CustomizationPage: React.FC = () => {
         <div className={cn(settingCard, 'flex flex-wrap gap-2')}>
           <button
             type="button"
-            onClick={() => updatePreferences({ themePalette: 'purple', customAccentColor: undefined, filmGrain: false, reactiveBackground: false, fontChoice: 'sans', theme: 'dark' })}
+            onClick={() => updatePreferences({ themePalette: 'purple', customAccentColor: undefined, filmGrain: false, reactiveBackground: false, fontChoice: 'sans', theme: 'dark', vibePreset: 'midnight-glass' })}
             className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-ink"
           >
             Reset theme
@@ -822,7 +822,7 @@ export const CustomizationPage: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => updatePreferences({ deckMode: 'modern', visualizerMode: 'bars' })}
+            onClick={() => updatePreferences({ deckMode: 'modern', visualizerMode: 'bars', lyricTheme: 'karaoke-spotlight', lyricGlowIntensity: 0.8, bottomVisualizerStyle: 'bars' })}
             className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-ink"
           >
             Reset now-playing

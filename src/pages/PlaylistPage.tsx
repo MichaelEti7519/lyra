@@ -54,7 +54,7 @@ export const PlaylistPage: React.FC<PlaylistPageProps> = ({
   const play = (shuffleMode = false) => {
     if (playlistSongs.length === 0) return;
     if (shuffleMode) {
-      toggleShuffle();
+      toggleShuffle(true);
       playTrack(playlistSongs[Math.floor(Math.random() * playlistSongs.length)], playlistSongs);
     } else {
       playTrack(playlistSongs[0], playlistSongs);

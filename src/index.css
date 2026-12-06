@@ -145,17 +145,59 @@
   --accent-contrast: #ffffff;
 }
 
-/* Experience presets */
+/* Experience presets tune surfaces while leaving the selected accent palette intact. */
+.vibe-midnight-glass {
+  --canvas: #f1eff6;
+  --surface: #faf9fc;
+  --surface-2: #e9e6f0;
+  --surface-3: #dcd8e7;
+  --line: rgba(37, 31, 53, 0.1);
+  --line-strong: rgba(37, 31, 53, 0.19);
+}
+
+.dark.vibe-midnight-glass {
+  --canvas: #100f17;
+  --surface: #171620;
+  --surface-2: #201e2b;
+  --surface-3: #2a2736;
+  --line: rgba(238, 233, 255, 0.09);
+  --line-strong: rgba(238, 233, 255, 0.17);
+}
+
 .vibe-retro-cassette {
-  --accent: #e88a5a;
-  --accent-hover: #f3a982;
-  --accent-contrast: #24130d;
+  --canvas: #f6f0e9;
+  --surface: #fbf8f3;
+  --surface-2: #eee5da;
+  --surface-3: #e1d4c6;
+  --line: rgba(58, 39, 27, 0.1);
+  --line-strong: rgba(58, 39, 27, 0.2);
+}
+
+.dark.vibe-retro-cassette {
+  --canvas: #17120f;
+  --surface: #201914;
+  --surface-2: #2b211a;
+  --surface-3: #382a20;
+  --line: rgba(250, 230, 211, 0.09);
+  --line-strong: rgba(250, 230, 211, 0.17);
 }
 
 .vibe-cyber-neon {
-  --accent: #22d3ee;
-  --accent-hover: #67e8f9;
-  --accent-contrast: #07171b;
+  --canvas: #edf3f4;
+  --surface: #f8fbfc;
+  --surface-2: #e3edef;
+  --surface-3: #d2e0e3;
+  --line: rgba(22, 53, 60, 0.1);
+  --line-strong: rgba(22, 53, 60, 0.19);
+}
+
+.dark.vibe-cyber-neon {
+  --canvas: #0b1114;
+  --surface: #11191d;
+  --surface-2: #192328;
+  --surface-3: #243137;
+  --line: rgba(220, 247, 250, 0.09);
+  --line-strong: rgba(220, 247, 250, 0.17);
 }
 
 .vibe-paper-minimal {
@@ -168,9 +210,6 @@
   --faint: #858176;
   --line: rgba(36, 35, 31, 0.11);
   --line-strong: rgba(36, 35, 31, 0.2);
-  --accent: #57534e;
-  --accent-hover: #292524;
-  --accent-contrast: #ffffff;
 }
 
 .dark.vibe-paper-minimal {
@@ -183,9 +222,6 @@
   --faint: #918d80;
   --line: rgba(244, 242, 234, 0.09);
   --line-strong: rgba(244, 242, 234, 0.17);
-  --accent: #d6d3d1;
-  --accent-hover: #fafaf9;
-  --accent-contrast: #18181b;
 }
 
 /* Font choices */
@@ -199,8 +235,13 @@
   font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Film grain texture */
-.film-grain {
+html.film-grain::after {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  inset: 0;
+  content: "";
+  opacity: 0.42;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
@@ -232,6 +273,7 @@
 @layer base {
   html {
     color-scheme: light;
+    font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -242,7 +284,7 @@
   body {
     background-color: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-sans);
+    font-family: inherit;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -296,6 +338,14 @@
 }
 
 @layer utilities {
+  html.font-choice-sans .text-serif {
+    font-family: var(--font-sans);
+  }
+
+  html.font-choice-mono .text-serif {
+    font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
   .lyra-editorial-grid {
     background-image:
       linear-gradient(to right, color-mix(in oklab, var(--line) 55%, transparent) 1px, transparent 1px),

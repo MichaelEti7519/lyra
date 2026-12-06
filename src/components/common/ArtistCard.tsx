@@ -65,7 +65,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
               </span>
               {artist.verified && <BadgeCheck size={12} className="text-accent shrink-0" />}
             </div>
-            <span className="block truncate text-[11px] text-faint">
+            <span className="block truncate text-xs text-faint">
               {formatPlays(artist.monthlyListeners)} listeners
             </span>
           </div>
@@ -145,7 +145,7 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
           {artist.genres.slice(0, 2).join(' · ')}
         </p>
 
-        <p className="mt-1 text-[11px] font-medium text-faint">
+        <p className="mt-1 text-xs font-medium text-faint">
           {formatPlays(artist.monthlyListeners)} monthly listeners
         </p>
       </div>

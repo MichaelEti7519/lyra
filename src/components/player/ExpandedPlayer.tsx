@@ -112,13 +112,17 @@ export const ExpandedPlayer: React.FC = () => {
           src={currentTrack.artwork}
           alt=""
           className={cn(
-            "h-full w-full scale-110 object-cover blur-3xl transition-all duration-700",
-            userPreferences.reactiveBackground ? "opacity-45 saturate-150 scale-125" : "opacity-25"
+            'h-full w-full scale-110 object-cover blur-3xl transition-all duration-700',
+            userPreferences.reactiveBackground
+              ? 'scale-125 opacity-80 saturate-150 brightness-110'
+              : 'opacity-10 saturate-50'
           )}
         />
         <div className={cn(
-          "absolute inset-0 transition-colors duration-700",
-          userPreferences.reactiveBackground ? "bg-canvas/70" : "bg-canvas/85"
+          'absolute inset-0 transition-colors duration-700',
+          userPreferences.reactiveBackground
+            ? 'bg-gradient-to-b from-canvas/25 via-canvas/45 to-canvas/75'
+            : 'bg-canvas/90'
         )} />
       </div>
 
@@ -168,10 +172,24 @@ export const ExpandedPlayer: React.FC = () => {
       </header>
 
       <div className="relative z-10 flex-1 px-4 pb-10 pt-2 sm:px-6">
-        <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-center lg:gap-14">
+        <div
+          className={cn(
+            'mx-auto grid min-h-[min(80vh,760px)] w-full items-center gap-8',
+            panel === 'lyrics'
+              ? 'max-w-[1500px] xl:grid-cols-[minmax(240px,0.9fr)_minmax(340px,1fr)_minmax(280px,0.9fr)] xl:items-center xl:gap-8'
+              : 'max-w-6xl lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:items-center lg:gap-14'
+          )}
+        >
           {/* Artwork / Retro Deck Mode */}
-          <div className="mx-auto w-full max-w-[min(76vw,320px)] lg:max-w-none">
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface-2 shadow-floating">
+          <div
+            className={cn(
+              'mx-auto w-full',
+              panel === 'lyrics'
+                ? 'max-w-[min(76vw,380px)] xl:max-w-none'
+                : 'max-w-[min(76vw,380px)] lg:max-w-none'
+            )}
+          >
+            <div className="relative aspect-square overflow-hidden rounded-[28px] bg-transparent">
               <RetroDeck
                 mode={userPreferences.deckMode}
                 artwork={currentTrack.artwork}
@@ -219,7 +237,7 @@ export const ExpandedPlayer: React.FC = () => {
               {currentTrack.genre} · {currentTrack.year}
             </p>
 
-            <h1 className="mt-2 text-serif text-[32px] leading-tight text-ink sm:text-[42px]">
+            <h1 className="mt-2 text-serif text-[36px] leading-tight text-ink sm:text-[48px]">
               {currentTrack.title}
             </h1>
 
@@ -260,7 +278,7 @@ export const ExpandedPlayer: React.FC = () => {
               <IconButton
                 label={shuffle ? 'Disable shuffle' : 'Enable shuffle'}
                 active={shuffle}
-                onClick={toggleShuffle}
+                onClick={() => toggleShuffle()}
               >
                 <Shuffle size={20} />
               </IconButton>
@@ -343,47 +361,52 @@ export const ExpandedPlayer: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {panel === 'lyrics' && (
+            <section
+              aria-label="Lyrics"
+              className="h-[min(58vh,600px)] min-h-[280px] overflow-hidden"
+            >
+              <LyricsView song={currentTrack} className="h-full min-h-0" isImmersive />
+            </section>
+          )}
         </div>
 
-        {panel !== 'none' && (
+        {panel === 'queue' && (
           <div className="mx-auto mt-8 w-full max-w-5xl overflow-hidden rounded-2xl border border-line bg-surface/85 backdrop-blur-xl animate-rise-in">
             <div className="flex h-[320px] flex-col">
-              {panel === 'lyrics' ? (
-                <LyricsView song={currentTrack} className="flex-1" />
-              ) : (
-                <div className="flex-1 overflow-y-auto p-3">
-                  {queue.length === 0 ? (
-                    <p className="py-16 text-center text-sm text-muted">Your queue is empty.</p>
-                  ) : (
-                    queue.map((song, index) => (
-                      <button
-                        key={`${song.id}-${index}`}
-                        type="button"
-                        onClick={() => playTrack(song)}
-                        className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-surface-2"
-                      >
-                        <img
-                          src={song.artwork}
-                          alt=""
-                          referrerPolicy="no-referrer"
-                          className="h-10 w-10 rounded-md object-cover"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium text-ink">
-                            {song.title}
-                          </span>
-                          <span className="block truncate text-xs text-muted">
-                            {song.artistName}
-                          </span>
+              <div className="flex-1 overflow-y-auto p-3">
+                {queue.length === 0 ? (
+                  <p className="py-16 text-center text-sm text-muted">Your queue is empty.</p>
+                ) : (
+                  queue.map((song, index) => (
+                    <button
+                      key={`${song.id}-${index}`}
+                      type="button"
+                      onClick={() => playTrack(song)}
+                      className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-surface-2"
+                    >
+                      <img
+                        src={song.artwork}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="h-10 w-10 rounded-md object-cover"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium text-ink">
+                          {song.title}
                         </span>
-                        <span className="text-xs tabular-nums text-faint">
-                          {formatDuration(song.duration)}
+                        <span className="block truncate text-xs text-muted">
+                          {song.artistName}
                         </span>
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
+                      </span>
+                      <span className="text-xs tabular-nums text-faint">
+                        {formatDuration(song.duration)}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         )}

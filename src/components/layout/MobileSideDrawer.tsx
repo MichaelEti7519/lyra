@@ -130,10 +130,12 @@ export const MobileSideDrawer: React.FC<MobileSideDrawerProps> = ({
             <div className="flex-1 space-y-6 overflow-y-auto p-4">
               <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas p-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-sm font-semibold text-ink">
-                  L
+                  {(userPreferences.userName || 'L').charAt(0).toUpperCase()}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">Lyra listener</p>
+                  <p className="truncate text-sm font-semibold text-ink">
+                    {userPreferences.userName || 'Lyra listener'}
+                  </p>
                   <p className="truncate text-xs text-faint">Local profile</p>
                 </div>
               </div>
