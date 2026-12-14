@@ -24,6 +24,7 @@ interface TrackRowProps {
   index: number;
   playlistContext?: Song[];
   showAlbum?: boolean;
+  downloadedOverride?: boolean;
   onNavigate?: (view: ActiveView, entityId?: string) => void;
   onAddToPlaylistClick?: (song: Song) => void;
 }
@@ -33,6 +34,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
   index,
   playlistContext,
   showAlbum = true,
+  downloadedOverride,
   onNavigate,
   onAddToPlaylistClick
 }) => {
@@ -53,7 +55,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
 
   const isCurrent = currentTrack?.id === song.id;
   const isLiked = isSongLiked(song.id);
-  const isDownloaded = isSongDownloaded(song.id);
+  const isDownloaded = downloadedOverride ?? isSongDownloaded(song.id);
   const isDownloading = isSongDownloading(song.id);
   const isPlayable = !isOfflineMode || isDownloaded;
 
@@ -138,13 +140,19 @@ export const TrackRow: React.FC<TrackRowProps> = ({
       <button
         type="button"
         onClick={handlePlay}
-        aria-label={
-          isCurrent && isPlaying ? `Pause ${song.title}` : `Play ${song.title} by ${song.artistName}`
-        }
+        aria-hidden="true"
+        tabIndex={-1}
         className="absolute inset-0 rounded-lg"
       />
 
-      <div className="pointer-events-none relative z-10 flex w-6 shrink-0 items-center justify-center">
+      <button
+        type="button"
+        onClick={handlePlay}
+        aria-label={
+          isCurrent && isPlaying ? `Pause ${song.title}` : `Play ${song.title} by ${song.artistName}`
+        }
+        className="relative z-10 flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
         {isCurrent && isPlaying ? (
           <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
             <span className="lyra-eq-bar h-3 w-[2px] rounded-full bg-accent" />
@@ -177,7 +185,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
             />
           </>
         )}
-      </div>
+      </button>
 
       <div className="relative z-10 h-10 w-10 shrink-0 overflow-hidden rounded-md bg-surface-2">
         <img src={song.artwork} alt="" loading="lazy" className="h-full w-full object-cover" />

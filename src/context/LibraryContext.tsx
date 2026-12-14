@@ -20,6 +20,7 @@ interface LibraryContextType {
   friends: FriendPresence[];
   // Offline & Downloads
   isOfflineMode: boolean;
+  downloadsVerified: boolean;
   downloadedSongIds: string[];
   downloadedAlbumIds: string[];
   downloadedPlaylistIds: string[];
@@ -118,18 +119,18 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [downloadedSongIds, setDownloadedSongIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_DOWNLOADED_SONGS);
-      return saved ? JSON.parse(saved) : ['song-burna-1', 'song-weeknd-1'];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return ['song-burna-1', 'song-weeknd-1'];
+      return [];
     }
   });
 
   const [downloadedAlbumIds, setDownloadedAlbumIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_DOWNLOADED_ALBUMS);
-      return saved ? JSON.parse(saved) : ['album-african-giant'];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return ['album-african-giant'];
+      return [];
     }
   });
 
@@ -142,6 +143,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   });
 
+  const [downloadsVerified, setDownloadsVerified] = useState(false);
   const [downloadingSongIds, setDownloadingSongIds] = useState<string[]>([]);
   const [storageUsage, setStorageUsage] = useState<string>('0 MB');
   const [playHistoryMap, setPlayHistoryMap] = useState<Record<string, number>>(() => {
@@ -280,6 +282,59 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const storedSongIds = new Set(downloadedSongIds);
+    const storedAlbumIds = new Set(downloadedAlbumIds);
+    const storedPlaylistIds = new Set(downloadedPlaylistIds);
+    const playlists = [...PLAYLISTS, ...userPlaylists];
+
+    const verifyStoredDownloads = async () => {
+      const cachedSongIds = new Set(
+        (await Promise.all(
+          [...storedSongIds].map(async id =>
+            (await audioCacheService.isTrackCached(id)) ? id : null
+          )
+        )).filter((id): id is string => id !== null)
+      );
+      const cachedAlbumIds = new Set(
+        [...storedAlbumIds].filter(id => {
+          const album = ALBUMS.find(item => item.id === id);
+          return Boolean(
+            album?.trackIds.length &&
+            album.trackIds.every(trackId => cachedSongIds.has(trackId))
+          );
+        })
+      );
+      const cachedPlaylistIds = new Set(
+        [...storedPlaylistIds].filter(id => {
+          const playlist = playlists.find(item => item.id === id);
+          return Boolean(
+            playlist?.trackIds.length &&
+            playlist.trackIds.every(trackId => cachedSongIds.has(trackId))
+          );
+        })
+      );
+
+      if (!active) return;
+      setDownloadedSongIds(current =>
+        current.filter(id => !storedSongIds.has(id) || cachedSongIds.has(id))
+      );
+      setDownloadedAlbumIds(current =>
+        current.filter(id => !storedAlbumIds.has(id) || cachedAlbumIds.has(id))
+      );
+      setDownloadedPlaylistIds(current =>
+        current.filter(id => !storedPlaylistIds.has(id) || cachedPlaylistIds.has(id))
+      );
+      setDownloadsVerified(true);
+    };
+
+    void verifyStoredDownloads();
+    return () => {
+      active = false;
     };
   }, []);
 
@@ -466,7 +521,8 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const toggleDownloadSong = useCallback(async (songId: string) => {
-    const isAlready = downloadedSongIds.includes(songId);
+    const isAlready = downloadedSongIds.includes(songId) &&
+      await audioCacheService.isTrackCached(songId);
     const song = SONGS.find(s => s.id === songId);
 
     if (isAlready) {
@@ -477,23 +533,26 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       refreshStorageUsage();
     } else {
       if (!song) return;
-      setDownloadedSongIds(prev => [...prev, songId]);
       const ok = await audioCacheService.cacheTrack(song);
-      if (!ok) {
-        setDownloadedSongIds(prev => prev.filter(id => id !== songId));
-      } else {
+      if (ok) {
+        setDownloadedSongIds(prev => prev.includes(songId) ? prev : [...prev, songId]);
         refreshStorageUsage();
       }
     }
   }, [downloadedSongIds, refreshStorageUsage]);
 
-  const isSongDownloaded = useCallback((songId: string) => downloadedSongIds.includes(songId), [downloadedSongIds]);
+  const isSongDownloaded = useCallback(
+    (songId: string) => downloadsVerified && downloadedSongIds.includes(songId),
+    [downloadedSongIds, downloadsVerified]
+  );
 
   const toggleDownloadAlbum = useCallback(async (albumId: string) => {
     const album = ALBUMS.find(a => a.id === albumId);
     if (!album) return;
 
-    const isAlready = downloadedAlbumIds.includes(albumId);
+    const isAlready = downloadedAlbumIds.includes(albumId) &&
+      album.trackIds.length > 0 &&
+      (await Promise.all(album.trackIds.map(id => audioCacheService.isTrackCached(id)))).every(Boolean);
     if (isAlready) {
       setDownloadedAlbumIds(prev => prev.filter(id => id !== albumId));
       for (const tid of album.trackIds) {
@@ -502,24 +561,42 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       setDownloadedSongIds(prev => prev.filter(tid => !album.trackIds.includes(tid)));
     } else {
-      setDownloadedAlbumIds(prev => [...prev, albumId]);
-      const newIds = album.trackIds.filter(tid => !downloadedSongIds.includes(tid));
-      setDownloadedSongIds(prev => [...prev, ...newIds]);
-      for (const tid of newIds) {
+      const cachedTrackIds: string[] = [];
+      let allTracksCached = album.trackIds.length > 0;
+      for (const tid of album.trackIds) {
+        if (await audioCacheService.isTrackCached(tid)) {
+          cachedTrackIds.push(tid);
+          continue;
+        }
         const song = SONGS.find(s => s.id === tid);
-        if (song) await audioCacheService.cacheTrack(song);
+        if (!song || !(await audioCacheService.cacheTrack(song))) {
+          allTracksCached = false;
+        } else {
+          cachedTrackIds.push(tid);
+        }
       }
+      setDownloadedSongIds(prev => [...new Set([...prev, ...cachedTrackIds])]);
+      setDownloadedAlbumIds(prev =>
+        allTracksCached
+          ? prev.includes(albumId) ? prev : [...prev, albumId]
+          : prev.filter(id => id !== albumId)
+      );
     }
     refreshStorageUsage();
-  }, [downloadedAlbumIds, downloadedSongIds, refreshStorageUsage]);
+  }, [downloadedAlbumIds, refreshStorageUsage]);
 
-  const isAlbumDownloaded = useCallback((albumId: string) => downloadedAlbumIds.includes(albumId), [downloadedAlbumIds]);
+  const isAlbumDownloaded = useCallback(
+    (albumId: string) => downloadsVerified && downloadedAlbumIds.includes(albumId),
+    [downloadedAlbumIds, downloadsVerified]
+  );
 
   const toggleDownloadPlaylist = useCallback(async (playlistId: string) => {
     const pl = [...PLAYLISTS, ...userPlaylists].find(p => p.id === playlistId);
     if (!pl) return;
 
-    const isAlready = downloadedPlaylistIds.includes(playlistId);
+    const isAlready = downloadedPlaylistIds.includes(playlistId) &&
+      pl.trackIds.length > 0 &&
+      (await Promise.all(pl.trackIds.map(id => audioCacheService.isTrackCached(id)))).every(Boolean);
     if (isAlready) {
       setDownloadedPlaylistIds(prev => prev.filter(id => id !== playlistId));
       for (const tid of pl.trackIds) {
@@ -528,18 +605,34 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       setDownloadedSongIds(prev => prev.filter(tid => !pl.trackIds.includes(tid)));
     } else {
-      setDownloadedPlaylistIds(prev => [...prev, playlistId]);
-      const newIds = pl.trackIds.filter(tid => !downloadedSongIds.includes(tid));
-      setDownloadedSongIds(prev => [...prev, ...newIds]);
-      for (const tid of newIds) {
+      const cachedTrackIds: string[] = [];
+      let allTracksCached = pl.trackIds.length > 0;
+      for (const tid of pl.trackIds) {
+        if (await audioCacheService.isTrackCached(tid)) {
+          cachedTrackIds.push(tid);
+          continue;
+        }
         const song = SONGS.find(s => s.id === tid);
-        if (song) await audioCacheService.cacheTrack(song);
+        if (!song || !(await audioCacheService.cacheTrack(song))) {
+          allTracksCached = false;
+        } else {
+          cachedTrackIds.push(tid);
+        }
       }
+      setDownloadedSongIds(prev => [...new Set([...prev, ...cachedTrackIds])]);
+      setDownloadedPlaylistIds(prev =>
+        allTracksCached
+          ? prev.includes(playlistId) ? prev : [...prev, playlistId]
+          : prev.filter(id => id !== playlistId)
+      );
     }
     refreshStorageUsage();
-  }, [userPlaylists, downloadedPlaylistIds, downloadedSongIds, refreshStorageUsage]);
+  }, [userPlaylists, downloadedPlaylistIds, refreshStorageUsage]);
 
-  const isPlaylistDownloaded = useCallback((playlistId: string) => downloadedPlaylistIds.includes(playlistId), [downloadedPlaylistIds]);
+  const isPlaylistDownloaded = useCallback(
+    (playlistId: string) => downloadsVerified && downloadedPlaylistIds.includes(playlistId),
+    [downloadedPlaylistIds, downloadsVerified]
+  );
 
   const clearAllDownloads = useCallback(async () => {
     setDownloadedSongIds([]);
@@ -747,9 +840,10 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
         friends,
         // Offline & Downloads
         isOfflineMode,
-        downloadedSongIds,
-        downloadedAlbumIds,
-        downloadedPlaylistIds,
+        downloadsVerified,
+        downloadedSongIds: downloadsVerified ? downloadedSongIds : [],
+        downloadedAlbumIds: downloadsVerified ? downloadedAlbumIds : [],
+        downloadedPlaylistIds: downloadsVerified ? downloadedPlaylistIds : [],
         isSongDownloading,
         storageUsage,
         refreshStorageUsage,

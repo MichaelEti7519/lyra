@@ -256,7 +256,7 @@ const AppShell: React.FC = () => {
       />
 
       <ExpandedPlayer />
-      <QueueDrawer isOpen={showQueue} onClose={() => toggleQueue(false)} />
+      <QueueDrawer isOpen={showQueue && !isExpanded} onClose={() => toggleQueue(false)} />
       <AddToPlaylistModal
         song={addToPlaylistSong}
         isOpen={Boolean(addToPlaylistSong)}

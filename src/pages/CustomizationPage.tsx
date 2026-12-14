@@ -193,7 +193,7 @@ const HubSection: React.FC<{
 
 export const CustomizationPage: React.FC = () => {
   const { userPreferences, updatePreferences } = useLibrary();
-  const { currentTrack, isPlaying } = usePlayer();
+  const { currentTrack, isPlaying, currentTime, duration, queue } = usePlayer();
   const [activeCategory, setActiveCategory] = useState<SettingsCategory>('appearance');
   const shouldReduceMotion = useReducedMotion();
 
@@ -499,50 +499,60 @@ export const CustomizationPage: React.FC = () => {
 
         {/* Deck mode */}
         <div className={cn(settingCard, 'md:col-span-2')}>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-faint">Deck mode</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-            {DECK_MODES.map(d => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => updatePreferences({ deckMode: d.id })}
-                aria-pressed={userPreferences.deckMode === d.id}
-                className={cn(
-                  'group/deck min-w-0 rounded-2xl border p-2.5 text-left transition-colors duration-200',
-                  userPreferences.deckMode === d.id
-                    ? 'border-accent/45 bg-accent/5 text-ink'
-                    : 'border-line bg-surface/50 text-muted hover:border-line-strong hover:bg-surface'
-                )}
-              >
-                <span
-                  aria-hidden="true"
+          <div className="mb-4">
+            <p className="text-sm font-semibold text-ink">Player Deck</p>
+            <p className="mt-1 text-xs text-muted">Choose the preferred deck for your player.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+            {DECK_MODES.map(d => {
+              const selected = userPreferences.deckMode === d.id;
+              return (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => updatePreferences({ deckMode: d.id })}
+                  aria-pressed={selected}
                   className={cn(
-                    'relative mb-3 flex h-[132px] items-center justify-center overflow-hidden rounded-xl border bg-surface-2 transition-colors duration-200',
-                    userPreferences.deckMode === d.id ? 'border-accent/25' : 'border-line'
+                    'group/deck min-w-0 overflow-hidden rounded-lg border text-left transition-[border-color,background-color] duration-200',
+                    selected
+                      ? 'border-accent bg-accent/[0.07]'
+                      : 'border-line bg-surface/50 text-muted hover:border-line-strong hover:bg-surface'
                   )}
                 >
-                  <span className="w-[126px] shrink-0 transition-transform duration-300 ease-out group-hover/deck:scale-[1.04]">
-                    <RetroDeck
-                      artwork={currentTrack?.artwork ?? HERO_ALBUM_IMG}
-                      title={currentTrack?.title ?? 'Now playing'}
-                      artistName={currentTrack?.artistName ?? 'LYRA'}
-                      isPlaying={isPlaying && userPreferences.deckMode === d.id}
-                      mode={d.id}
-                    />
-                  </span>
-                  {userPreferences.deckMode === d.id && (
-                    <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border border-accent/25 bg-canvas/85 text-accent shadow-sm backdrop-blur-sm">
-                      <CheckCircle2 size={14} />
+                  <span
+                    aria-hidden="true"
+                    className="relative flex h-[118px] items-center justify-center overflow-hidden border-b border-line bg-surface-2/60"
+                  >
+                    <span className="h-[104px] w-[104px] shrink-0 transition-transform duration-200 group-hover/deck:scale-[1.025]">
+                      <RetroDeck
+                        artwork={currentTrack?.artwork ?? HERO_ALBUM_IMG}
+                        title={currentTrack?.title ?? 'Now playing'}
+                        artistName={currentTrack?.artistName ?? 'LYRA'}
+                        isPlaying={isPlaying && selected}
+                        currentTime={currentTime}
+                        duration={duration}
+                        queue={queue}
+                        visualizerMode={userPreferences.visualizerMode}
+                        mode={d.id}
+                      />
                     </span>
-                  )}
-                </span>
-                <span className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-semibold text-ink">{d.label}</span>
-                  <d.icon size={14} className="shrink-0 text-accent/80" strokeWidth={1.7} />
-                </span>
-                <span className="mt-1 block truncate text-[10px] text-faint">{d.desc}</span>
-              </button>
-            ))}
+                  </span>
+                  <span className="flex items-center justify-between gap-2 px-3 py-2.5">
+                    <span className="min-w-0">
+                      <span className={cn('block text-xs font-semibold', selected ? 'text-ink' : 'text-muted')}>
+                        {d.label}
+                      </span>
+                      <span className="mt-0.5 block truncate text-[10px] text-faint">{d.desc}</span>
+                    </span>
+                    {selected ? (
+                      <CheckCircle2 size={15} className="shrink-0 text-accent" aria-hidden="true" />
+                    ) : (
+                      <d.icon size={14} className="shrink-0 text-faint" strokeWidth={1.7} aria-hidden="true" />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
